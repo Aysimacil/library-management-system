@@ -40,12 +40,19 @@ def desk(request):
     selected_copy = BookCopy.objects.select_related("book").filter(
         inventory_code=request.GET.get("copy", ""),
     ).first()
+    selected_loan = (
+        Loan.objects.select_related("member")
+        .filter(copy=selected_copy, returned_at__isnull=True)
+        .first()
+        if selected_copy
+        else None
+    )
     return render(request, "circulation/desk.html", {
         "form": IssueForm(initial={"inventory_code": request.GET.get("copy", ""), "username": request.GET.get("member", "")}),
         "loans": active[:100], "copies": copies[:25] if q else [], "members": members[:25] if q else [],
         "fines": fines[:100] if request.user.has_perm("circulation.view_fine") else [],
         "pending": CheckoutRequest.objects.filter(status="PENDING").select_related("member", "book").order_by("created_at")[:100],
-        "today": timezone.localdate(), "overview": overview, "selected_copy": selected_copy,
+        "today": timezone.localdate(), "overview": overview, "selected_copy": selected_copy, "selected_loan": selected_loan,
     })
 
 
