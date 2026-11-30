@@ -14,7 +14,7 @@
 </div>
 
 <div class="metric-grid">
-  <div class="metric"><span>Aktif ödünç</span><strong>{{ active_count }} <small>/ 3</small></strong></div>
+  <div class="metric"><span>Aktif ödünç</span><strong>{{ active_count }} <small>/ {{ max_active_loans }}</small></strong></div>
   <div class="metric"><span>Gecikmiş kitap</span><strong>{{ overdue_count }}</strong></div>
   <div class="metric"><span>Ödenmemiş ceza</span><strong>{{ debt }} <small>TL</small></strong></div>
 </div>
@@ -28,7 +28,7 @@
 <section class="panel">
   <div class="section-heading">
     <h2>Elindeki kitaplar</h2>
-    <p class="muted">Ödünç süresi 14 gündür. Her kitap gecikmeye düşmeden önce 1 kez uzatılabilir.</p>
+    <p class="muted">Ödünç süresi {{ loan_period_days }} gündür. Her kitap gecikmeye düşmeden önce 1 kez ({{ renewal_period_days }} gün) uzatılabilir.</p>
   </div>
   <div class="loan-grid">
     {% for loan in active %}
@@ -42,7 +42,7 @@
           <p class="muted">Demirbaş: <strong>{{ loan.copy.inventory_code }}</strong></p>
           <p>Son gün: <strong>{{ loan.due_date }}</strong></p>
           {% if loan.due_date < today %}
-            <p class="late-text">Tahmini ceza: <strong>{{ loan.estimate }} TL</strong> (günlük 5,00 TL, azami 100,00 TL)</p>
+            <p class="late-text">Tahmini ceza: <strong>{{ loan.estimate }} TL</strong> (günlük {{ loan.daily_rate }} TL, azami {{ loan.fine_cap }} TL)</p>
           {% endif %}
           {% if not loan.renewal_count and loan.due_date >= today %}
             <form class="actions" method="post" action="{% url 'circulation:member-renew' loan.pk %}">

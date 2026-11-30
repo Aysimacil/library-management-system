@@ -6,6 +6,13 @@ from django.db.models import F, Q
 from django.utils import timezone
 
 
+MAX_ACTIVE_LOANS = 3
+LOAN_PERIOD_DAYS = 14
+RENEWAL_PERIOD_DAYS = 7
+DEFAULT_DAILY_FINE_RATE = Decimal("5.00")
+DEFAULT_FINE_CAP = Decimal("100.00")
+
+
 class Loan(models.Model):
     member = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="loans")
     copy = models.ForeignKey("books.BookCopy", on_delete=models.PROTECT, related_name="loans")
@@ -15,8 +22,8 @@ class Loan(models.Model):
     renewal_count = models.PositiveSmallIntegerField(default=0)
     previous_due_date = models.DateField(null=True, blank=True)
     renewed_at = models.DateTimeField(null=True, blank=True)
-    daily_rate = models.DecimalField(max_digits=8, decimal_places=2, default=Decimal("5.00"))
-    fine_cap = models.DecimalField(max_digits=8, decimal_places=2, default=Decimal("100.00"))
+    daily_rate = models.DecimalField(max_digits=8, decimal_places=2, default=DEFAULT_DAILY_FINE_RATE)
+    fine_cap = models.DecimalField(max_digits=8, decimal_places=2, default=DEFAULT_FINE_CAP)
 
     class Meta:
         ordering = ["-issued_at", "-pk"]

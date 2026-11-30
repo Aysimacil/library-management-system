@@ -198,7 +198,7 @@
 {% if perms.circulation.view_fine %}
 <section class="panel">
   <h2>Ödenmemiş cezalar</h2>
-  <p class="muted">Günlük 5,00 TL gecikme ücreti uygulanır (azami 100,00 TL). Ceza tahsil edilmeden üye yeni kitap alamaz.</p>
+  <p class="muted">Günlük {{ default_daily_rate }} TL gecikme ücreti uygulanır (azami {{ default_fine_cap }} TL). Ceza tahsil edilmeden üye yeni kitap alamaz.</p>
   <ul class="record-list">
     {% for fine in fines %}
       <li>
@@ -206,7 +206,7 @@
           <strong>{{ fine.loan.member.username }}</strong> — {{ fine.loan.copy.book.title }} ({{ fine.loan.copy.inventory_code }}) — <strong>{{ fine.amount }} TL</strong>
         </div>
         {% if perms.circulation.pay_fine %}
-          <form class="actions" method="post" action="{% url 'circulation:pay_fine' fine.pk %}">
+          <form class="actions" method="post" action="{% url 'circulation:pay' fine.pk %}">
             {% csrf_token %}
             <button class="button small" type="submit">Demo ödeme kaydet</button>
           </form>

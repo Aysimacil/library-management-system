@@ -1,13 +1,14 @@
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from threading import Barrier
 from unittest import skipUnless
 from unittest.mock import patch
+from zoneinfo import ZoneInfo
 
+from django.contrib.admin.sites import site
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
-from django.contrib.admin.sites import site
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError, close_old_connections, connection, connections, transaction
 from django.db.models.deletion import ProtectedError
@@ -16,8 +17,10 @@ from django.utils import timezone
 
 from accounts.roles import MEMBER
 from books.models import Book, BookCopy
-from .models import Fine, Loan
+from .models import DEFAULT_DAILY_FINE_RATE, DEFAULT_FINE_CAP, Fine, Loan
 from .services import borrow_book, calculate_fine, open_day, pay_fine, renew_loan, return_book
+
+ISTANBUL = ZoneInfo("Europe/Istanbul")
 
 
 def member(name):
@@ -29,7 +32,7 @@ def member(name):
 class LoanTests(TestCase):
     def setUp(self):
         self.member = member("okur")
-        self.book = Book.objects.create(title="Örnek")
+        self.book = Book.objects.create(title="?rnek")
         self.copies = [BookCopy.objects.create(book=self.book, inventory_code=str(i)) for i in range(4)]
 
     def issue(self, index=0):
@@ -39,24 +42,36 @@ class LoanTests(TestCase):
         self.copies[3].delete()
         self.copies[2].delete()
         self.assertEqual(self.book.available_copy_count, 2)
-        loan = self.issue()
+        with patch("django.utils.timezone.now", return_value=datetime(2026, 10, 19, 10, 0, tzinfo=ISTANBUL)):
+            loan = self.issue()
         self.assertEqual(self.book.available_copy_count, 1)
         with self.assertRaises(ValidationError):
             self.issue()
-        self.assertEqual(loan.due_date, open_day(timezone.localdate(loan.issued_at) + timedelta(days=14)))
-        before = return_book(loan_id=loan.pk)
-        after = return_book(loan_id=loan.pk)
+        self.assertEqual(loan.due_date, date(2026, 11, 2))
+        with patch("django.utils.timezone.now", return_value=datetime(2026, 10, 25, 10, 0, tzinfo=ISTANBUL)):
+            before = return_book(loan_id=loan.pk)
+            after = return_book(loan_id=loan.pk)
         self.assertEqual(before.returned_at, after.returned_at)
         self.assertEqual(self.book.available_copy_count, 2)
         self.assertFalse(Fine.objects.exists())
 
-    @override_settings(LIBRARY_CLOSED_DATES=["2026-11-09"])
-    def test_calendar_and_renewal(self):
-        self.assertEqual(open_day(date(2026, 11, 7)), date(2026, 11, 10))
-        loan = self.issue()
-        renewed = renew_loan(loan_id=loan.pk)
-        self.assertEqual(renewed.previous_due_date, loan.due_date)
-        self.assertEqual(renewed.due_date, open_day(loan.due_date + timedelta(days=7)))
+    @override_settings(LIBRARY_CLOSED_DATES=["2026-11-09", "2026-11-10"])
+    def test_calendar_istanbul_midnight_and_renewal(self):
+        with patch("django.utils.timezone.now", return_value=datetime(2026, 10, 19, 23, 30, tzinfo=ISTANBUL)):
+            loan = self.issue()
+        self.assertEqual(loan.due_date, date(2026, 11, 2))
+
+        with patch("django.utils.timezone.now", return_value=datetime(2026, 10, 20, 0, 30, tzinfo=ISTANBUL)):
+            midnight_loan = self.issue(1)
+        self.assertEqual(midnight_loan.due_date, date(2026, 11, 3))
+
+        self.assertEqual(open_day(date(2026, 11, 7)), date(2026, 11, 11))
+
+        with patch("django.utils.timezone.now", return_value=datetime(2026, 11, 2, 23, 45, tzinfo=ISTANBUL)):
+            renewed = renew_loan(loan_id=loan.pk)
+        self.assertEqual(renewed.previous_due_date, date(2026, 11, 2))
+        self.assertEqual(renewed.due_date, date(2026, 11, 11))
+
         with self.assertRaises(ValidationError):
             renew_loan(loan_id=loan.pk)
 
@@ -68,26 +83,63 @@ class LoanTests(TestCase):
         with self.assertRaises(BookCopy.DoesNotExist):
             borrow_book(member_id=self.member.pk, copy_id=999999)
 
-    def test_fine_boundaries_repeated_payment_and_account_blocks(self):
-        loan = self.issue()
-        for days, expected in [(0, 0), (1, 5), (19, 95), (25, 100)]:
-            self.assertEqual(calculate_fine(loan, loan.due_date + timedelta(days=days)), Decimal(expected))
-        loan.due_date = timezone.localdate() - timedelta(days=2)
-        loan.save(update_fields=["due_date"])
-        with self.assertRaises(ValidationError):
-            self.issue(1)
-        with self.assertRaises(ValidationError):
-            renew_loan(loan_id=loan.pk)
-        return_book(loan_id=loan.pk)
-        return_book(loan_id=loan.pk)
+    def test_fine_boundaries_total_cap_renewal_blocks_and_repeated_payment(self):
+        with patch("django.utils.timezone.now", return_value=datetime(2026, 10, 19, 10, 0, tzinfo=ISTANBUL)):
+            loan = self.issue()
+            other_loan = self.issue(1)
+        self.assertEqual(loan.due_date, date(2026, 11, 2))
+
+        for check_date, expected in [
+            (date(2026, 11, 2), Decimal("0.00")),
+            (date(2026, 11, 3), Decimal("5.00")),
+            (date(2026, 11, 5), Decimal("15.00")),
+            (date(2026, 11, 21), Decimal("95.00")),
+            (date(2026, 11, 22), Decimal("100.00")),
+            (date(2026, 11, 27), Decimal("100.00")),
+        ]:
+            self.assertEqual(calculate_fine(loan, check_date), expected)
+
+        with patch("django.utils.timezone.now", return_value=datetime(2026, 11, 4, 12, 0, tzinfo=ISTANBUL)):
+            with self.assertRaises(ValidationError):
+                self.issue(2)
+            with self.assertRaises(ValidationError):
+                renew_loan(loan_id=loan.pk)
+            return_book(loan_id=loan.pk)
+            return_book(loan_id=loan.pk)
+
         fine = Fine.objects.get(loan=loan)
-        self.assertEqual(fine.amount, Decimal("10"))
-        with self.assertRaises(ValidationError):
-            self.issue(1)
-        staff = get_user_model().objects.create_superuser(username="supervisor")
-        when = pay_fine(fine_id=fine.pk, actor=staff).paid_at
-        self.assertEqual(pay_fine(fine_id=fine.pk, actor=staff).paid_at, when)
-        self.issue(1)
+        self.assertEqual(fine.amount, Decimal("10.00"))
+
+        with patch("django.utils.timezone.now", return_value=datetime(2026, 11, 1, 12, 0, tzinfo=ISTANBUL)):
+            with self.assertRaises(ValidationError):
+                renew_loan(loan_id=other_loan.pk)
+            return_book(loan_id=other_loan.pk)
+
+        staff_one = get_user_model().objects.create_superuser(username="supervisor_1")
+        staff_two = get_user_model().objects.create_superuser(username="supervisor_2")
+        with patch("django.utils.timezone.now", return_value=datetime(2026, 11, 5, 9, 0, tzinfo=ISTANBUL)):
+            paid = pay_fine(fine_id=fine.pk, actor=staff_one)
+        with patch("django.utils.timezone.now", return_value=datetime(2026, 11, 5, 10, 0, tzinfo=ISTANBUL)):
+            repeated = pay_fine(fine_id=fine.pk, actor=staff_two)
+        self.assertEqual(repeated.paid_at, paid.paid_at)
+        self.assertEqual(repeated.paid_by_id, staff_one.pk)
+
+        with patch("django.utils.timezone.now", return_value=datetime(2026, 10, 19, 10, 0, tzinfo=ISTANBUL)):
+            loans = [self.issue(0), self.issue(1), self.issue(2)]
+        with patch("django.utils.timezone.now", return_value=datetime(2026, 11, 27, 12, 0, tzinfo=ISTANBUL)):
+            for item in loans:
+                return_book(loan_id=item.pk)
+        unpaid_total = sum(Fine.objects.filter(loan__member=self.member, paid_at__isnull=True).values_list("amount", flat=True))
+        self.assertEqual(unpaid_total, Decimal("300.00"))
+
+    def test_existing_loan_preserves_tariff_if_policy_changes(self):
+        loan = self.issue()
+        self.assertEqual((loan.daily_rate, loan.fine_cap), (DEFAULT_DAILY_FINE_RATE, DEFAULT_FINE_CAP))
+        with patch("circulation.models.DEFAULT_DAILY_FINE_RATE", Decimal("12.00")), patch("circulation.models.DEFAULT_FINE_CAP", Decimal("250.00")):
+            loan.refresh_from_db()
+            self.assertEqual(loan.daily_rate, Decimal("5.00"))
+            self.assertEqual(loan.fine_cap, Decimal("100.00"))
+            self.assertEqual(calculate_fine(loan, loan.due_date + timedelta(days=25)), Decimal("100.00"))
 
     def test_rollback_if_copy_write_fails(self):
         with patch.object(BookCopy, "save", side_effect=RuntimeError), self.assertRaises(RuntimeError):
@@ -101,7 +153,7 @@ class LoanTests(TestCase):
         copy = self.copies[0]
         with self.assertRaises(ProtectedError):
             copy.delete()
-        other = Book.objects.create(title="Başka")
+        other = Book.objects.create(title="Ba?ka")
         with self.assertRaises(IntegrityError), transaction.atomic():
             BookCopy.objects.filter(pk=copy.pk).update(book=other)
         self.assertIn("book", site._registry[BookCopy].get_readonly_fields(None, copy))
@@ -112,7 +164,6 @@ class LoanTests(TestCase):
         inactive_member.save(update_fields=["is_active"])
         with self.assertRaises(ValidationError):
             borrow_book(member_id=inactive_member.pk, copy_id=self.copies[0].pk)
-
         non_member = get_user_model().objects.create_user(username="rolsuz-kullanici")
         with self.assertRaises(ValidationError):
             borrow_book(member_id=non_member.pk, copy_id=self.copies[0].pk)
@@ -122,10 +173,8 @@ class LoanTests(TestCase):
         loan.due_date = timezone.localdate() - timedelta(days=3)
         loan.save(update_fields=["due_date"])
         return_book(loan_id=loan.pk)
-
         with self.assertRaises(ValidationError):
             renew_loan(loan_id=loan.pk)
-
         fine = Fine.objects.get(loan=loan)
         with self.assertRaises(PermissionDenied):
             pay_fine(fine_id=fine.pk, actor=self.member)
@@ -134,7 +183,7 @@ class LoanTests(TestCase):
 @skipUnless(connection.vendor == "postgresql", "Requires PostgreSQL row-level locks")
 class ConcurrentLoanTests(TransactionTestCase):
     def setUp(self):
-        self.book = Book.objects.create(title="Eşzamanlı katalog")
+        self.book = Book.objects.create(title="E?zamanl? katalog")
         self.copy = BookCopy.objects.create(book=self.book, inventory_code="TEST-1")
         self.a = member("okur-a")
         self.b = member("okur-b")
