@@ -9,7 +9,7 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 
 from books.models import Book, BookCopy
-from circulation.models import CheckoutRequest, Fine, Loan
+from circulation.models import CheckoutRequest, Fine, LOAN_PERIOD_DAYS, Loan, MAX_ACTIVE_LOANS, RENEWAL_PERIOD_DAYS
 from circulation.services import calculate_fine
 from .roles import MEMBER
 
@@ -38,7 +38,7 @@ def profile(request):
     return render(request, "accounts/profile.html", {
         "active": active, "active_count": len(active), "overdue_count": sum(loan.due_date < today for loan in active), "history": loans.filter(returned_at__isnull=False),
         "fines": fines, "debt": fines.filter(paid_at__isnull=True).aggregate(total=Sum("amount"))["total"] or 0,
-        "today": today, "pending": CheckoutRequest.objects.filter(member=request.user, status="PENDING").select_related("book"),
+        "today": today, "max_active_loans": MAX_ACTIVE_LOANS, "loan_period_days": LOAN_PERIOD_DAYS, "renewal_period_days": RENEWAL_PERIOD_DAYS, "pending": CheckoutRequest.objects.filter(member=request.user, status="PENDING").select_related("book"),
     })
 
 

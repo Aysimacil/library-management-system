@@ -11,7 +11,7 @@ from django.views.decorators.http import require_POST
 from accounts.roles import MEMBER
 from books.models import Book, BookCopy
 from .forms import IssueForm
-from .models import CheckoutRequest, Fine, Loan
+from .models import CheckoutRequest, DEFAULT_DAILY_FINE_RATE, DEFAULT_FINE_CAP, Fine, Loan, MAX_ACTIVE_LOANS
 from .services import borrow_book, check_account, pay_fine, renew_loan, return_book
 
 
@@ -52,7 +52,7 @@ def desk(request):
         "loans": active[:100], "copies": copies[:25] if q else [], "members": members[:25] if q else [],
         "fines": fines[:100] if request.user.has_perm("circulation.view_fine") else [],
         "pending": CheckoutRequest.objects.filter(status="PENDING").select_related("member", "book").order_by("created_at")[:100],
-        "today": timezone.localdate(), "overview": overview, "selected_copy": selected_copy, "selected_loan": selected_loan,
+        "today": timezone.localdate(), "overview": overview, "selected_copy": selected_copy, "selected_loan": selected_loan, "default_daily_rate": DEFAULT_DAILY_FINE_RATE, "default_fine_cap": DEFAULT_FINE_CAP,
     })
 
 
@@ -126,7 +126,9 @@ def request_book(request, pk):
         raise PermissionDenied
     try:
         check_account(member.pk, timezone.localdate())
-        if not book.available_copy_count or member.loans.filter(returned_at=None).count() >= 3:
+        if member.loans.filter(copy__book=book, returned_at=None).exists():
+            raise ValidationError("Bu kitap şu anda ödünç listenizde bulunuyor.")
+        if not book.available_copy_count or member.loans.filter(returned_at=None).count() >= MAX_ACTIVE_LOANS:
             raise ValidationError("Müsait kopya veya aktif ödünç hakkı bulunmuyor.")
     except ValidationError as exc:
         messages.error(request, " ".join(exc.messages))

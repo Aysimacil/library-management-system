@@ -9,7 +9,7 @@ from django.utils import timezone
 
 from accounts.roles import MEMBER
 from books.models import BookCopy
-from .models import CheckoutRequest, Fine, Loan
+from .models import CheckoutRequest, Fine, LOAN_PERIOD_DAYS, Loan, MAX_ACTIVE_LOANS, RENEWAL_PERIOD_DAYS
 
 
 def open_day(day):
@@ -40,11 +40,11 @@ def borrow_book(*, member_id, copy_id):
     now = timezone.now()
     today = timezone.localdate(now)
     check_account(member_id, today)
-    if member.loans.filter(returned_at__isnull=True).count() >= 3:
+    if member.loans.filter(returned_at__isnull=True).count() >= MAX_ACTIVE_LOANS:
         raise ValidationError("Üye üç aktif ödünç sınırına ulaştı.")
     if copy.status != BookCopy.Status.AVAILABLE or copy.loans.filter(returned_at__isnull=True).exists():
         raise ValidationError("Bu kopya zaten ödünçte.")
-    loan = Loan.objects.create(member=member, copy=copy, issued_at=now, due_date=open_day(today + timedelta(days=14)))
+    loan = Loan.objects.create(member=member, copy=copy, issued_at=now, due_date=open_day(today + timedelta(days=LOAN_PERIOD_DAYS)))
     CheckoutRequest.objects.filter(member=member, book_id=copy.book_id, status=CheckoutRequest.Status.PENDING).update(status=CheckoutRequest.Status.FULFILLED, loan=loan)
     copy.status = BookCopy.Status.ON_LOAN
     copy.save(update_fields=["status", "updated_at"])
@@ -82,7 +82,7 @@ def renew_loan(*, loan_id):
         raise ValidationError("Bu ödünç için uzatma yapılamaz.")
     check_account(loan.member_id, timezone.localdate())
     loan.previous_due_date = loan.due_date
-    loan.due_date = open_day(loan.due_date + timedelta(days=7))
+    loan.due_date = open_day(loan.due_date + timedelta(days=RENEWAL_PERIOD_DAYS))
     loan.renewal_count = 1
     loan.renewed_at = timezone.now()
     loan.save(update_fields=["due_date", "previous_due_date", "renewal_count", "renewed_at"])
