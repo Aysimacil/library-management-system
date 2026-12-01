@@ -1,7 +1,7 @@
 name: Library checks
 on:
   push:
-    branches: [feature/library-integration-mvp, feature/library-ui-enhancements, feature/library-production-readiness, main]
+    branches: [feature/library-integration-mvp, feature/library-ui-enhancements, feature/library-production-readiness, main, qa/member2-final-windows-verification]
   pull_request:
     branches: [main]
 
