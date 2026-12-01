@@ -10,7 +10,7 @@ from django.views.generic import DetailView, ListView
 from .models import Book, BookCopy, Category
 
 
-from .search import TURKISH_CAPITALS, searchable_text
+from .search import fold_text, searchable_text
 
 
 def catalog_books():
@@ -36,8 +36,10 @@ class BookList(ListView):
         books = catalog_books()
         term = params.get("q", "")
         if term:
-            folded = term.translate(str.maketrans(TURKISH_CAPITALS)).lower()
-            matching_codes = BookCopy.objects.filter(book_id=OuterRef('pk'), inventory_code__icontains=term)
+            folded = fold_text(term)
+            matching_codes = BookCopy.objects.filter(book_id=OuterRef("pk")).alias(
+                search_code=searchable_text("inventory_code"),
+            ).filter(Q(inventory_code__icontains=term) | Q(search_code__contains=folded))
             matching_categories = Category.objects.filter(books=OuterRef('pk')).alias(
                 search_name=searchable_text("name"),
             ).filter(search_name__contains=folded)
