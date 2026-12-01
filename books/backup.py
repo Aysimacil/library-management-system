@@ -144,7 +144,8 @@ def restore_backup(archive_path, target, max_bytes=2 * 1024**3):
                     raise ValueError("Backup checksum mismatch.")
             (stage / "manifest.json").write_text(json.dumps(manifest))
         if manifest["engine"] == "sqlite":
-            with closing(sqlite3.connect(f"file:{stage / database}?mode=ro", uri=True)) as db:
+            database_uri = (stage / database).as_uri() + "?mode=ro"
+            with closing(sqlite3.connect(database_uri, uri=True)) as db:
                 if db.execute("PRAGMA quick_check").fetchone()[0] != "ok":
                     raise ValueError("Invalid SQLite snapshot.")
         else:

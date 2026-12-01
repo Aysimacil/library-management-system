@@ -151,6 +151,17 @@ class CatalogSearchRegressionTests(TestCase):
         result = response.context["books"][0]
         self.assertEqual((result.total, result.available), (3, 2))
 
+    def test_inventory_search_supports_turkish_and_ascii_case(self):
+        for old_code, new_code in (("S1-001", "QA-İĞDE-ÖŞ"), ("S1-002", "ASCII-FINAL")):
+            BookCopy.objects.filter(inventory_code=old_code).update(inventory_code=new_code)
+
+        for query in ("qa-iğde-öş", "ascii-final"):
+            with self.subTest(query=query):
+                response = self.client.get(reverse("books:list"), {"q": query})
+                books = list(response.context["books"])
+                self.assertEqual([book.pk for book in books], [self.book.pk])
+                self.assertEqual((books[0].total, books[0].available), (3, 2))
+
     def test_multiple_matching_authors_and_categories_return_one_book(self):
         # Both authors and both categories match, creating a many-to-many
         # fan-out if text-search joins are added without preserving grouping.
