@@ -1,0 +1,21 @@
+Üye 2 — birleştirilmiş QA çıktısı
+8f8c11d3ad1d411b3554d085259e86d60267cd55
+27.0.1
+Python 3.12.16
+SQLite 3.54.1
+postgres (PostgreSQL) 18.7
+
+SQLite tam paket
+Found 145 test(s).
+Ran 145 tests in 4.989s
+OK (skipped=6)
+
+PostgreSQL tam paket
+Found 145 test(s).
+Ran 145 tests in 6.420s
+OK
+
+PostgreSQL katalog ve eşzamanlılık odak çalıştırması
+Found 9 test(s).
+Ran 9 tests in 0.603s
+OK
