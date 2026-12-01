@@ -1,0 +1,252 @@
+2 Aralık 2026 · sentetik final test çıktılarından seçili satırlar
+macOS 27.0.1 arm64 · Python 3.12.16 · Django 6.1.2 · SQLite 3.54.1 · PostgreSQL 18.7
+
+GitHub CI · 46749682883 · c1484d2 uygulama ağacı ve yalnız QA tetikleyicisi
+Windows Server 2025 / SQLite
+2026-12-01T21:30:53.5484695Z Microsoft Windows Server 2025
+2026-12-01T21:30:57.9219827Z 78edb990cac1bf0b8beff800edba9dcb661b1728
+2026-12-01T21:30:58.0827200Z Successfully set up CPython (3.12.10)
+2026-12-01T21:31:17.4381393Z Found 143 test(s).
+2026-12-01T21:31:27.3633680Z Ran 143 tests in 9.761s
+2026-12-01T21:31:27.3633803Z OK (skipped=7)
+
+Ubuntu 26.04 / SQLite
+2026-12-01T21:31:08.4502075Z 78edb990cac1bf0b8beff800edba9dcb661b1728
+2026-12-01T21:31:08.6414125Z Successfully set up CPython (3.12.16)
+2026-12-01T21:31:16.7051192Z Found 143 test(s).
+2026-12-01T21:31:28.5646192Z Ran 143 tests in 11.535s
+2026-12-01T21:31:28.5646656Z OK (skipped=7)
+
+Ubuntu 26.04 / PostgreSQL
+2026-12-01T21:31:08.4791011Z 78edb990cac1bf0b8beff800edba9dcb661b1728
+2026-12-01T21:31:08.6535186Z Successfully set up CPython (3.12.16)
+2026-12-01T21:31:17.1411283Z Found 143 test(s).
+2026-12-01T21:31:33.3474409Z Ran 143 tests in 15.810s
+2026-12-01T21:31:33.3474755Z OK
+
+MAIN SQLite
+48456a4cfa9736b04de006ec0ef4b206ac73d805
+System check identified no issues (0 silenced).
+No changes detected
+SKIPPED: LLM_API_KEY is absent. No API call made.
+Found 132 test(s).
+Ran 132 tests in 4.559s
+OK (skipped=6)
+System check identified no issues (0 silenced).
+
+MAIN PostgreSQL
+48456a4cfa9736b04de006ec0ef4b206ac73d805
+System check identified no issues (0 silenced).
+No changes detected
+SKIPPED: LLM_API_KEY is absent. No API call made.
+Found 132 test(s).
+Ran 132 tests in 5.399s
+OK
+System check identified no issues (0 silenced).
+
+#23–#26 SQLite
+77b87c3ea93785bebdc2fa5ec6d0403b50c1c7fd
+Found 140 test(s).
+Ran 140 tests in 4.547s
+OK (skipped=6)
+
+#23–#26 PostgreSQL
+77b87c3ea93785bebdc2fa5ec6d0403b50c1c7fd
+Found 140 test(s).
+Ran 140 tests in 5.467s
+OK
+
+Final SQLite
+c1484d2d7b7183bc2b607d54bfdf426b7e8b9c77
+System check identified no issues (0 silenced).
+No changes detected
+SKIPPED: LLM_API_KEY is absent. No API call made.
+Found 143 test(s).
+Ran 143 tests in 5.363s
+OK (skipped=7)
+System check identified no issues (0 silenced).
+
+Final PostgreSQL
+c1484d2d7b7183bc2b607d54bfdf426b7e8b9c77
+System check identified no issues (0 silenced).
+No changes detected
+SKIPPED: LLM_API_KEY is absent. No API call made.
+Found 143 test(s).
+Ran 143 tests in 6.623s
+OK
+System check identified no issues (0 silenced).
+
+Chrome PostgreSQL
+ENV postgresql int_browser_postfix_all Chrome 158.0.8127.88 fixed Django date=2026-12-02
+A/E kayıt CSRF, manipüle rol Üye kaldı, anonim talep 302, yetkisiz sayfalar 403 ve bulunamayan kitap 404; talep sayısı 0
+PASS A/E kayıt ve yetkiler
+A arama başlık/yazar, kategori ve dönüş URL, talep tekrarı=1, tükenmiş kitap=0, başka üye görünmüyor ve uzatma 404
+B/C iki talep farklı üyeler için karşılandı; çift teslim 400; stok 3→2→1; vade 17.12 ve uzatma 28.12
+B/C stok 1→2→3 ve okuma geçmişi; 100 TL üst sınır, borç blokajı, görevli demo ödeme ve üye ceza geçmişi; çıkış
+PASS A/B/C üye ve teslim/yenileme/ceza
+D/G katalog formuyla yazar/kategori, Türkçe arama, ISBN ret/geçerli, kapak yükle/değiştir/sil, geçersiz kapak DB/dosya sabit, demirbaş çakışması ve raf yetki alanları
+PASS D/G katalog yönetimi ve kapak
+D/E geçmişli kopya değiştirme dar yazım, silme 403; bağlı tanım koruması ve bağsız tanım/geçmişsiz kopya silme
+VIEW 375 catalog {'screen': 375, 'scroll': 375, 'tables': [], 'unlabelled': []}
+VIEW 375 detail {'screen': 375, 'scroll': 375, 'tables': [], 'unlabelled': []}
+VIEW 375 profile {'screen': 375, 'scroll': 375, 'tables': [[306, 306]], 'unlabelled': []}
+VIEW 375 manage {'screen': 375, 'scroll': 375, 'tables': [], 'unlabelled': []}
+VIEW 375 desk {'screen': 375, 'scroll': 375, 'tables': [[306, 381]], 'unlabelled': []}
+VIEW 375 statistics {'screen': 375, 'scroll': 375, 'tables': [[306, 306]], 'unlabelled': []}
+VIEW 375 404 {'screen': 375, 'scroll': 375, 'tables': [], 'unlabelled': []}
+VIEW 375 member-populated-profile [375, 375]
+VIEW 320 catalog {'screen': 320, 'scroll': 320, 'tables': [], 'unlabelled': []}
+VIEW 320 detail {'screen': 320, 'scroll': 320, 'tables': [], 'unlabelled': []}
+VIEW 320 profile {'screen': 320, 'scroll': 320, 'tables': [[251, 251]], 'unlabelled': []}
+VIEW 320 manage {'screen': 320, 'scroll': 320, 'tables': [], 'unlabelled': []}
+VIEW 320 desk {'screen': 320, 'scroll': 320, 'tables': [[251, 381]], 'unlabelled': []}
+VIEW 320 statistics {'screen': 320, 'scroll': 320, 'tables': [[251, 251]], 'unlabelled': []}
+VIEW 320 404 {'screen': 320, 'scroll': 320, 'tables': [], 'unlabelled': []}
+VIEW 320 member-populated-profile [320, 320]
+PASS D/E Admin ve görünüm
+H boş sorgu istemci ve sunucuda doğrulandı; anahtarsız mesaj güvenli
+PASS H öneri anahtarsız/boş
+GROUP_FAILURES []
+
+Chrome SQLite
+ENV sqlite int_sqlbrowser_postfix_all Chrome 158.0.8127.88 fixed Django date=2026-12-02
+A/E kayıt CSRF, manipüle rol Üye kaldı, anonim talep 302, yetkisiz sayfalar 403 ve bulunamayan kitap 404; talep sayısı 0
+PASS A/E kayıt ve yetkiler
+A arama başlık/yazar, kategori ve dönüş URL, talep tekrarı=1, tükenmiş kitap=0, başka üye görünmüyor ve uzatma 404
+B/C iki talep farklı üyeler için karşılandı; çift teslim 400; stok 3→2→1; vade 17.12 ve uzatma 28.12
+B/C stok 1→2→3 ve okuma geçmişi; 100 TL üst sınır, borç blokajı, görevli demo ödeme ve üye ceza geçmişi; çıkış
+PASS A/B/C üye ve teslim/yenileme/ceza
+D/G katalog formuyla yazar/kategori, Türkçe arama, ISBN ret/geçerli, kapak yükle/değiştir/sil, geçersiz kapak DB/dosya sabit, demirbaş çakışması ve raf yetki alanları
+PASS D/G katalog yönetimi ve kapak
+D/E geçmişli kopya değiştirme dar yazım, silme 403; bağlı tanım koruması ve bağsız tanım/geçmişsiz kopya silme
+PASS D/E Admin ve görünüm
+H boş sorgu istemci ve sunucuda doğrulandı; anahtarsız mesaj güvenli
+PASS H öneri anahtarsız/boş
+GROUP_FAILURES []
+
+Chrome ek kontroller
+P2 desk overdue lost base_browser filtered OUT-001 absent, checkbox unchecked, fast search removes overdue and restores OUT-001
+P2 desk overdue lost int_browser filtered OUT-001 absent, checkbox unchecked, fast search removes overdue and restores OUT-001
+PASS Admin book create/edit, authors/categories real Select2 AJAX, cover saved
+
+Chrome sağlık ve istatistik
+Chrome /health/live/ 200 {'status': 'ok'}
+Chrome /health/ready/ 200 {'status': 'ok', 'checks': {'database': True, 'media': True, 'static': True}}
+Chrome 375 px istatistik: 2 teslim, 3 iade, 100 TL; günlük tablo açıldı.
+
+Chrome Türkçe demirbaş
+base_browser / qa-iğde-öş expected and observed results 0
+base_browser / final-001 expected and observed results 1
+base_browser /katalog-yonetimi/ qa-iğde-öş expected and observed results 0
+base_browser /katalog-yonetimi/ final-001 expected and observed results 1
+int_postfix_ui / qa-iğde-öş expected and observed results 1
+int_postfix_ui / final-001 expected and observed results 1
+int_postfix_ui /katalog-yonetimi/ qa-iğde-öş expected and observed results 1
+int_postfix_ui /katalog-yonetimi/ final-001 expected and observed results 1
+
+PostgreSQL yarış MAIN
+48456a4cfa9736b04de006ec0ef4b206ac73d805
+PASS same pending request same copy trial 1 HTTP [302, 400] active [(1, 'RACE-1-0-1')] request.loan 1 available 1
+PASS same pending request same copy trial 2 HTTP [400, 302] active [(2, 'RACE-1-1-1')] request.loan 2 available 1
+PASS same pending request same copy trial 3 HTTP [400, 302] active [(3, 'RACE-1-2-1')] request.loan 3 available 1
+FAIL same pending request different copies trial 1 HTTP [302, 302] active [(5, 'RACE-0-0-1'), (4, 'RACE-0-0-2')] request.loan 4 available 0
+FAIL same pending request different copies trial 2 HTTP [302, 302] active [(7, 'RACE-0-1-1'), (6, 'RACE-0-1-2')] request.loan 6 available 0
+FAIL same pending request different copies trial 3 HTTP [302, 302] active [(9, 'RACE-0-2-1'), (8, 'RACE-0-2-2')] request.loan 8 available 0
+
+PostgreSQL yarış bağımsız PR'lar
+c59e579e9d531e325cc8aed4727230ffc49832c0
+PASS same pending request same copy trial 1 HTTP [400, 302] active [(1, 'RACE-1-0-1')] request.loan 1 available 1
+PASS same pending request same copy trial 2 HTTP [400, 302] active [(2, 'RACE-1-1-1')] request.loan 2 available 1
+PASS same pending request same copy trial 3 HTTP [302, 400] active [(3, 'RACE-1-2-1')] request.loan 3 available 1
+FAIL same pending request different copies trial 1 HTTP [302, 302] active [(5, 'RACE-0-0-2'), (4, 'RACE-0-0-1')] request.loan 4 available 0
+FAIL same pending request different copies trial 2 HTTP [302, 302] active [(7, 'RACE-0-1-1'), (6, 'RACE-0-1-2')] request.loan 6 available 0
+FAIL same pending request different copies trial 3 HTTP [302, 302] active [(9, 'RACE-0-2-2'), (8, 'RACE-0-2-1')] request.loan 8 available 0
+
+PostgreSQL yarış son yerel sürüm
+c1484d2d7b7183bc2b607d54bfdf426b7e8b9c77
+PASS same pending request same copy trial 1 HTTP [400, 302] active [(1, 'RACE-1-0-1')] request.loan 1 available 1
+PASS same pending request same copy trial 2 HTTP [302, 400] active [(2, 'RACE-1-1-1')] request.loan 2 available 1
+PASS same pending request same copy trial 3 HTTP [400, 302] active [(3, 'RACE-1-2-1')] request.loan 3 available 1
+FAIL same pending request different copies trial 1 HTTP [302, 302] active [(5, 'RACE-0-0-2'), (4, 'RACE-0-0-1')] request.loan 4 available 0
+FAIL same pending request different copies trial 2 HTTP [302, 302] active [(7, 'RACE-0-1-2'), (6, 'RACE-0-1-1')] request.loan 6 available 0
+FAIL same pending request different copies trial 3 HTTP [302, 302] active [(9, 'RACE-0-2-2'), (8, 'RACE-0-2-1')] request.loan 8 available 0
+
+Şema yükseltme
+  Applying books.0006_catalog_identity_policy... OK
+sqlite upgrade: ilişkiler, stok, ödünç, ceza, talep ve kopya kimlikleri eşleşti.
+  Applying books.0006_catalog_identity_policy... OK
+postgresql upgrade: ilişkiler, stok, ödünç, ceza, talep ve kopya kimlikleri eşleşti.
+
+PostgreSQL rol, sağlık, performans, öneriler
+MATRIX GET catalog [200, 200, 200, 200]
+MATRIX GET profile [302, 200, 200, 200]
+MATRIX GET catalog-management [302, 403, 200, 200]
+MATRIX GET desk-member-list [302, 403, 200, 200]
+MATRIX GET auth-user-admin [302, 302, 403, 200]
+MATRIX GET dashboard [302, 403, 403, 200]
+MATRIX GET django-admin [302, 302, 200, 200]
+MATRIX GET no-http-backup [404, 404, 404, 404]
+MATRIX GET no-http-restore [404, 404, 404, 404]
+MATRIX POST catalog-edit [302, 403, 302, 302] business_changes [False, False, True, True]
+MATRIX POST catalog-create [302, 403, 302, 302] business_changes [False, False, True, True]
+MATRIX POST history-free-copy-delete [302, 302, 302, 302] business_changes [False, False, True, True]
+MATRIX POST staff-loan [302, 403, 302, 302] business_changes [False, False, True, True]
+MATRIX POST staff-return [302, 403, 302, 302] business_changes [False, False, True, True]
+MATRIX POST staff-payment [302, 403, 302, 302] business_changes [False, False, True, True]
+BENCH postgresql 4 catalog queries [6] median_ms 3.55 min_ms 3.22 max_ms 4.98
+BENCH postgresql 4 search queries [6] median_ms 6.0 min_ms 5.66 max_ms 6.66
+BENCH postgresql 4 category queries [7] median_ms 3.02 min_ms 2.84 max_ms 3.19
+BENCH postgresql 4 book-detail queries [4] median_ms 1.76 min_ms 1.67 max_ms 1.84
+BENCH postgresql 4 desk-copy queries [14] median_ms 4.28 min_ms 4.19 max_ms 4.53
+BENCH postgresql 4 statistics queries [15] median_ms 3.98 min_ms 3.89 max_ms 4.15
+BENCH postgresql 28 catalog queries [6] median_ms 4.2 min_ms 4.07 max_ms 4.33
+BENCH postgresql 28 search queries [6] median_ms 7.27 min_ms 7.16 max_ms 17.22
+BENCH postgresql 28 category queries [7] median_ms 4.75 min_ms 4.34 max_ms 5.7
+BENCH postgresql 28 book-detail queries [6] median_ms 2.79 min_ms 2.69 max_ms 3.05
+BENCH postgresql 28 desk-copy queries [14] median_ms 4.33 min_ms 4.27 max_ms 4.94
+BENCH postgresql 28 statistics queries [15] median_ms 3.89 min_ms 3.8 max_ms 4.0
+HEALTH regular /health/live/ 200 {'status': 'ok'}
+HEALTH regular /health/ready/ 200 {'status': 'ok', 'checks': {'database': True, 'media': True, 'static': True}}
+HEALTH without static 503 {'status': 'unavailable', 'checks': {'database': True, 'media': True, 'static': False}}
+HEALTH without media marker 503 {'status': 'unavailable', 'checks': {'database': True, 'media': False, 'static': True}}
+RECOMMEND candidate ['şehir'] [('Anlatısız Şehir QA', 12), ('İzmir Öyküleri', 5), ('QA ölçüm 00 İzmir', 4), ('QA ölçüm 01 İzmir', 4), ('QA ölçüm 02 İzmir', 4)]
+RECOMMEND mock accepted [('Anlatısız Şehir QA', 12), ('İzmir Öyküleri', 5), ('QA ölçüm 00 İzmir', 4), ('QA ölçüm 01 İzmir', 4), ('QA ölçüm 02 İzmir', 4)]
+RECOMMEND malformed payload safe, outside IDs and invented empty summary removed
+RECOMMEND EXISTING P2 multi-category filtered match İzmir Öyküleri unfiltered True filtered False
+
+SQLite rol, sağlık, performans, öneriler
+MATRIX GET catalog [200, 200, 200, 200]
+MATRIX GET profile [302, 200, 200, 200]
+MATRIX GET catalog-management [302, 403, 200, 200]
+MATRIX GET desk-member-list [302, 403, 200, 200]
+MATRIX GET auth-user-admin [302, 302, 403, 200]
+MATRIX GET dashboard [302, 403, 403, 200]
+MATRIX GET django-admin [302, 302, 200, 200]
+MATRIX GET no-http-backup [404, 404, 404, 404]
+MATRIX GET no-http-restore [404, 404, 404, 404]
+MATRIX POST catalog-edit [302, 403, 302, 302] business_changes [False, False, True, True]
+MATRIX POST catalog-create [302, 403, 302, 302] business_changes [False, False, True, True]
+MATRIX POST history-free-copy-delete [302, 302, 302, 302] business_changes [False, False, True, True]
+MATRIX POST staff-loan [302, 403, 302, 302] business_changes [False, False, True, True]
+MATRIX POST staff-return [302, 403, 302, 302] business_changes [False, False, True, True]
+MATRIX POST staff-payment [302, 403, 302, 302] business_changes [False, False, True, True]
+BENCH sqlite 4 catalog queries [6] median_ms 2.43 min_ms 2.37 max_ms 2.57
+BENCH sqlite 4 search queries [6] median_ms 4.76 min_ms 4.64 max_ms 5.7
+BENCH sqlite 4 category queries [7] median_ms 2.19 min_ms 2.13 max_ms 2.38
+BENCH sqlite 4 book-detail queries [4] median_ms 1.35 min_ms 1.3 max_ms 1.52
+BENCH sqlite 4 desk-copy queries [14] median_ms 3.19 min_ms 3.12 max_ms 3.85
+BENCH sqlite 4 statistics queries [15] median_ms 3.16 min_ms 3.03 max_ms 3.32
+BENCH sqlite 28 catalog queries [6] median_ms 3.56 min_ms 3.52 max_ms 3.89
+BENCH sqlite 28 search queries [6] median_ms 6.46 min_ms 6.16 max_ms 6.99
+BENCH sqlite 28 category queries [7] median_ms 3.72 min_ms 3.61 max_ms 4.14
+BENCH sqlite 28 book-detail queries [6] median_ms 2.25 min_ms 2.18 max_ms 2.48
+BENCH sqlite 28 desk-copy queries [14] median_ms 3.14 min_ms 3.07 max_ms 3.29
+BENCH sqlite 28 statistics queries [15] median_ms 3.14 min_ms 3.08 max_ms 3.28
+HEALTH regular /health/live/ 200 {'status': 'ok'}
+HEALTH regular /health/ready/ 200 {'status': 'ok', 'checks': {'database': True, 'media': True, 'static': True}}
+HEALTH without static 503 {'status': 'unavailable', 'checks': {'database': True, 'media': True, 'static': False}}
+HEALTH without media marker 503 {'status': 'unavailable', 'checks': {'database': True, 'media': False, 'static': True}}
+RECOMMEND candidate ['şehir'] [('Anlatısız Şehir QA', 12), ('İzmir Öyküleri', 5), ('QA ölçüm 00 İzmir', 4), ('QA ölçüm 01 İzmir', 4), ('QA ölçüm 02 İzmir', 4)]
+RECOMMEND mock accepted [('Anlatısız Şehir QA', 12), ('İzmir Öyküleri', 5), ('QA ölçüm 00 İzmir', 4), ('QA ölçüm 01 İzmir', 4), ('QA ölçüm 02 İzmir', 4)]
+RECOMMEND malformed payload safe, outside IDs and invented empty summary removed
+RECOMMEND EXISTING P2 multi-category filtered match İzmir Öyküleri unfiltered True filtered False
