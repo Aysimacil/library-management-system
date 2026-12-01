@@ -3,10 +3,14 @@ import secrets
 import subprocess
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest import TestCase
 
 
 class EnvironmentTests(TestCase):
+    def setUp(self):
+        self.media_root = Path(self.enterContext(TemporaryDirectory())).resolve() / "media"
+
     def run_django(self, args, **environment):
         # Start a fresh process for each profile; do not inherit deployment secrets.
         env = {key: os.environ[key] for key in ("PATH", "SYSTEMROOT", "TEMP", "TMP") if key in os.environ}
@@ -20,7 +24,7 @@ class EnvironmentTests(TestCase):
     def production(self):
         return dict(DJANGO_ENV="production", SECRET_KEY=secrets.token_urlsafe(64),
                     ALLOWED_HOSTS="library.example.test", DB_NAME="library", DB_USER="library",
-                    SMTP_HOST="smtp.example.test", MEDIA_ROOT="/srv/library-test-media", DEFAULT_FROM_EMAIL="library@example.test", MEDIA_VOLUME_ID="test-volume")
+                    SMTP_HOST="smtp.example.test", MEDIA_ROOT=str(self.media_root), DEFAULT_FROM_EMAIL="library@example.test", MEDIA_VOLUME_ID="test-volume")
 
     def test_local_profile(self):
         result = self.run_django(["shell", "-c", """
