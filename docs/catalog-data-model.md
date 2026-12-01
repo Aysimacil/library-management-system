@@ -24,17 +24,44 @@ Mevcut `books` uygulaması korunmuştur; README'deki `catalog` adı hedef yapı 
 
 `Loan.copy`, `BookCopy.pk` kaydına PROTECT ilişkisiyle bağlanır.
 Dolaşım servisi kopyayı kilitleyip ödünç ve durum değişikliklerini atomik kaydeder.
-Geçmişi olan kopyanın kitabını değiştirmek yeni veritabanı tetikleyicisiyle engellenir.
 Admin, metadata değiştirirken yalnız ilgili alanları yazar. Eşzamanlı raf değişimi
 ve teslim PostgreSQL üzerinde test edilir. Katalog, üyelik, teslim/iade, ceza ve
 öneri modüllerinin güncel kapsamı [ana README](../README.md) içindedir.
+
+## Kimlik ve silme politikası
+
+- Bir kopyaya ilk `Loan` bağlandıktan sonra kitabı ve demirbaş kodu sabit kalır.
+  Bu kural iade edilen ödünçlere de uygulanır. Geçmişsiz, müsait kopyanın
+  benzersiz demirbaş kodu uygun Admin izniyle değiştirilebilir. Raf düzenlemesi
+  ödünç geçmişinden bağımsızdır.
+- Admin geçmişli kopyanın kitap ve demirbaş alanlarını salt okunur gösterir.
+  `books.0006_catalog_identity_policy`, mevcut geçmiş tetikleyicisini SQLite
+  ve PostgreSQL'de demirbaş değişikliklerini de reddedecek biçimde genişletir.
+  `save()`, `QuerySet.update()` ve SQL güncellemeleri aynı korumaya tabidir.
+  Ödünç bağlantısı ve stok durumu reddedilen işlemden etkilenmez.
+- Kitaba bağlı yazar ve kategori silinemez. Kitap formunda ilgili ilişkiyi
+  bilinçli olarak düzenleyin, ardından bağlantısı kalmayan kaydı silin. Katalog
+  ve Admin kitap formlarında en az bir yazar zorunludur. Kategori isteğe bağlıdır.
+- `BookAuthor` ve `BookCategory` mevcut ilişki tablolarını kullanır. ORM
+  örnek ve toplu silmelerde `PROTECT` uygular. Admin korunan bağlantıları
+  silme ekranında listeler. Mevcut yabancı anahtar kısıtları doğrudan SQL'de
+  bağlı yazar veya kategorinin silinmesini de engeller.
+- Migration ilişki tablolarının şemasını ve mevcut satırları kullanır. Geri
+  alındığında kopyanın kitap değişikliğini engelleyen `0002` tetikleyicisi
+  yeniden kurulur ve ilişki tabloları yeniden örtük Django modelleriyle okunur.
+  Bu, veritabanındaki mevcut kitap, ödünç ve kopya kimliklerini korur.
+
+`books.test_integrity` geçmişli ve geçmişsiz demirbaş işlemlerini, SQL/ORM
+korumasını, yetkisiz HTTP isteğini ve Admin'de tekil/toplu silme akışını
+doğrular. `books.test_management` ve `books.tests` katalog formlarını ve
+yazar, kategori, kopya yönetimini kapsar.
 
 ## Yönetim paneli
 
 - `/admin/` altında yazar, kategori, kitap ve fiziksel kopyalar yönetilebilir. Erişim için `is_staff` ve ilgili Django model izinleri gerekir; yalnızca staff olmak yetmez.
 - Kitaplar başlık, ISBN ve yazar adına göre aranabilir; kategoriye göre filtrelenebilir. Toplam ve müsait kopya sayıları toplu sorguyla hesaplanır.
 - Kopyalar demirbaş kodu, kitap adı veya ISBN ile aranabilir; duruma göre filtrelenebilir.
-- Kopya durumu katalog panelinde değiştirilemez. Ödünçteki kopyanın kitabı/demirbaş kodu da değiştirilemez ve bu kopya silinemez. Kopyalarda toplu silme kapalıdır.
+- Kopya durumu katalog panelinde değiştirilemez. Ödünç geçmişli kopyanın kitabı ve demirbaş kodu salt okunurdur ve kopya silinemez. Kopyalarda toplu silme kapalıdır.
 - Bu panelin arama alanı, üyelere yönelik katalog ekranlarının yerini tutmaz. Okuyucular ana sayfadaki salt okunur kataloğu kullanabilir.
 
 Kontrol komutları:
