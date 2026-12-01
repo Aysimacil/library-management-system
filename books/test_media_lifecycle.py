@@ -1,5 +1,7 @@
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from django.db import transaction
@@ -85,6 +87,25 @@ class MediaLifecycleTests(TestCase):
         self.assertEqual(flush_media(), 1)
         self.assertTrue((self.root / book.cover.name).exists())
         self.assertEqual(flush_media(), 0)
+
+    def test_windows_publish_does_not_open_directory_or_leave_queued_write(self):
+        open_file = os.open
+        covers = self.root.resolve() / "covers"
+
+        def reject_directory(path, *args, **kwargs):
+            if Path(path) == covers:
+                raise PermissionError("Windows does not open directories this way")
+            return open_file(path, *args, **kwargs)
+
+        with (
+            patch("books.media_lifecycle.sys", SimpleNamespace(platform="win32"), create=True),
+            patch("books.media_lifecycle.os.open", side_effect=reject_directory),
+        ):
+            book = self.book()
+
+        self.assertTrue((self.root / book.cover.name).read_bytes().startswith(b"\xff\xd8"))
+        self.assertFalse(CoverOperation.objects.exists())
+        self.assertFalse(list(covers.glob(".upload-*")))
 
     def test_stale_metadata_save_keeps_new_cover(self):
         book = self.book()

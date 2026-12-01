@@ -3,6 +3,7 @@ import logging
 import os
 from pathlib import Path
 import re
+import sys
 import tempfile
 
 from django.conf import settings
@@ -63,11 +64,13 @@ def publish(name, data):
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(temporary, target)
-        directory = os.open(target.parent, os.O_RDONLY)
-        try:
-            os.fsync(directory)
-        finally:
-            os.close(directory)
+        # Windows cannot open a directory through os.open() for fsync.
+        if sys.platform != "win32":
+            directory = os.open(target.parent, os.O_RDONLY)
+            try:
+                os.fsync(directory)
+            finally:
+                os.close(directory)
     finally:
         if os.path.exists(temporary):
             os.unlink(temporary)
