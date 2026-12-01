@@ -37,6 +37,26 @@ class HealthTests(TestCase):
         with override_settings(MEDIA_ROOT="/path/that/is/not/provisioned"), self.assertLogs("library.health"):
             self.assertEqual(self.client.get(reverse("health-ready")).status_code, 503)
 
+    def test_production_readiness_requires_collected_catalog_css(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            media = root / "media"
+            media.mkdir()
+            (media / ".library-volume").write_text("qa-volume")
+            static = root / "static"
+            with override_settings(
+                PRODUCTION=True, MEDIA_ROOT=media, MEDIA_VOLUME_ID="qa-volume", STATIC_ROOT=static,
+            ):
+                with self.assertLogs("library.health"):
+                    missing = self.client.get(reverse("health-ready"))
+                self.assertEqual(missing.status_code, 503)
+                self.assertEqual(missing.json()["checks"], {"database": True, "media": True, "static": False})
+                self.assertEqual(self.client.get(reverse("health-live")).status_code, 200)
+
+                (static / "css").mkdir(parents=True)
+                (static / "css" / "catalog.css").touch()
+                self.assertEqual(self.client.get(reverse("health-ready")).status_code, 200)
+
     def test_log_formatter_omits_exception_message_and_request_body(self):
         try:
             raise ValueError("api_key=must-never-appear")
