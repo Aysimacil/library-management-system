@@ -1,3 +1,4 @@
+from contextlib import closing
 from hashlib import sha256
 from io import StringIO
 import json
@@ -36,7 +37,8 @@ class BackupArchiveTests(SimpleTestCase):
 
     def test_file_sqlite_roundtrip_and_no_overwrite(self):
         with TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory) / "backup %41 prova"
+            root.mkdir()
             database = root / "source.sqlite3"
             env = {**os.environ, "DEBUG": "true", "DJANGO_ENV": "development", "DB_ENGINE": "sqlite",
                    "DB_NAME": str(database), "MEDIA_ROOT": str(root / "media")}
@@ -59,7 +61,8 @@ with patch("books.media_lifecycle.publish", side_effect=OSError):
                 subprocess.run([sys.executable, "manage.py", *args], env=env, check=True, capture_output=True, timeout=30)
             engine = restore_backup(root / "backup.zip", root / "restored")
             self.assertEqual(engine, "sqlite")
-            with sqlite3.connect(root / "restored/database.sqlite3") as db:
+            # A sqlite3 connection context commits/rolls back without closing.
+            with closing(sqlite3.connect(root / "restored/database.sqlite3")) as db:
                 self.assertEqual(db.execute("SELECT title FROM books_book").fetchone()[0], "Backup örneği")
                 cover = db.execute("SELECT cover FROM books_book").fetchone()[0]
                 self.assertEqual(db.execute("SELECT COUNT(*) FROM books_coveroperation WHERE kind='WRITE'").fetchone()[0], 1)

@@ -39,9 +39,11 @@ class Book(models.Model):
         help_text="Tire veya boşluk olmadan ISBN-10 ya da ISBN-13 girin.",
     )
     cover = BookCoverField("Kapak görseli", upload_to=cover_path, blank=True, validators=[validate_cover])
-    authors = models.ManyToManyField(Author, related_name="books", verbose_name="Yazarlar")
+    authors = models.ManyToManyField(
+        Author, through="BookAuthor", related_name="books", verbose_name="Yazarlar",
+    )
     categories = models.ManyToManyField(
-        Category, related_name="books", blank=True, verbose_name="Kategoriler",
+        Category, through="BookCategory", related_name="books", blank=True, verbose_name="Kategoriler",
     )
     publication_year = models.PositiveSmallIntegerField(
         "Yayın yılı", null=True, blank=True,
@@ -114,6 +116,34 @@ class Book(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class BookAuthor(models.Model):
+    book = models.ForeignKey(Book, on_delete=models.CASCADE, related_name="+")
+    author = models.ForeignKey(Author, on_delete=models.PROTECT, related_name="+")
+
+    class Meta:
+        db_table = "books_book_authors"
+        unique_together = [("book", "author")]
+        default_permissions = ()
+        verbose_name = "Kitabın yazar bağlantısı"
+
+    def __str__(self):
+        return self.book.title
+
+
+class BookCategory(models.Model):
+    book = models.ForeignKey(Book, on_delete=models.CASCADE, related_name="+")
+    category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name="+")
+
+    class Meta:
+        db_table = "books_book_categories"
+        unique_together = [("book", "category")]
+        default_permissions = ()
+        verbose_name = "Kitabın kategori bağlantısı"
+
+    def __str__(self):
+        return self.book.title
 
 
 class BookCopy(models.Model):

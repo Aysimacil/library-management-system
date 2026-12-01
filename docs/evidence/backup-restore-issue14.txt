@@ -1,0 +1,52 @@
+Başlangıç: 2026-12-01 23:38:22 +03
+48456a4cfa9736b04de006ec0ef4b206ac73d805
+27.0.1
+Python 3.12.16 Django 6.1.2 psycopg 3.3.8
+pg_dump (PostgreSQL) 18.7
+pg_restore (PostgreSQL) 18.7
+18.7
+Kütüphane rolleri hazır.
+{"time": "2026-12-01 23:38:23,295", "level": "ERROR", "logger": "library.media", "event": "cover_publish_retry_required"}
+Sentetik veri oluşturuldu, bir kapak yayında ve bir WRITE kaydı kuyrukta.
+Hedef veritabanındaki public tablo sayısı, pg_restore öncesi:
+0
+Kaynak DB: issue14_source_25930, hedef DB: issue14_target_25930, çalışma dizini: /tmp/cen317-member2/issue14-rehearsal.b5mmqM
+backup_library
+Backup created. Protect it as confidential application data.
+restore_library_backup — offline doğrulama ve açma
+Verified offline restore (postgresql). Follow the documented cutover procedure.
+pg_restore — ayrı ve boş hedefe import
+real 0.04
+user 0.00
+sys 0.00
+System check identified no issues (0 silenced).
+Planned operations:
+  No planned migration operations.
+Kaynak ve restore envanterleri bayt düzeyinde eşleşti.
+Restored HTTP /health/live/ 200
+Restored HTTP /health/ready/ 200
+Restored HTTP / 200
+Restored HTTP /kapak/1/ 200 file efcee969cb0d2aaaa48f2306e86e5659832152a43046be5e91fac8b45e6a72ee
+Restored HTTP /kapak/2/ 200 queue de38c694223659edfbfc577a34d798e4b6a83b73cf61c238e579e61f227c48ba
+Tamamlanan işlem: 1
+Kitap: 3 -> 3 OK
+Kopya: 4 -> 4 OK
+Yazar: 3 -> 3 OK
+Kategori: 3 -> 3 OK
+Aktif ödünç: 1 -> 1 OK
+İade edilmiş ödünç: 2 -> 2 OK
+Ceza: 2 -> 2 OK
+Ödenen ceza: 1 -> 1 OK
+Kapak dosyası: 1 -> 1 OK
+Kapak kuyruğu: 1 -> 1 OK
+Uygulanmış migration: 26 -> 26 OK
+Stok Prova Gök Atlası: 1/2
+Stok Prova Kent Arşivi: 1/1
+Stok Prova Nehir Romanı: 1/1
+Ceza: ödünç 2, 10.00 TL, ödeyen kaydeden=yok
+Ceza: ödünç 3, 25.00 TL, ödeyen kaydeden=restore-demo-payment
+Yayımlanmış kapak SHA-256: efcee969cb0d2aaaa48f2306e86e5659832152a43046be5e91fac8b45e6a72ee
+Kuyruktan yayımlanan kapak SHA-256: de38c694223659edfbfc577a34d798e4b6a83b73cf61c238e579e61f227c48ba
+Hedef kuyruk: 1 -> 0. Hedef kapak dosyası: 1 -> 2. İş ilişkileri aynı.
+Bitiş: 2026-12-01 23:38:25 +03
+Toplam süre: 3s

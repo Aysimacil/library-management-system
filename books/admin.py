@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.contrib.admin.widgets import AutocompleteSelectMultiple
 from django.db.models import Count, Q
 
 from .models import Author, Book, BookCopy, Category
@@ -24,6 +25,16 @@ class BookAdmin(admin.ModelAdmin):
     autocomplete_fields = ["authors", "categories"]
     readonly_fields = ["created_at", "updated_at"]
     list_per_page = 50
+
+    def formfield_for_manytomany(self, db_field, request, **kwargs):
+        if db_field.name in self.get_autocomplete_fields(request):
+            # These explicit through models only contain the two foreign keys.
+            # Keep Django's autocomplete and normal ModelForm relation editing.
+            kwargs.setdefault("widget", AutocompleteSelectMultiple(
+                db_field, self.admin_site, using=kwargs.get("using"),
+            ))
+            return db_field.formfield(**kwargs)
+        return super().formfield_for_manytomany(db_field, request, **kwargs)
 
     def get_queryset(self, request):
         return super().get_queryset(request).prefetch_related("authors").annotate(
