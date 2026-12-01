@@ -204,3 +204,31 @@ class CatalogCirculationRaceTests(CatalogFixture, TransactionTestCase):
         self.assertEqual((self.copy.status, self.copy.shelf_location), ("ON_LOAN", "R-CONCURRENT"))
         self.assertEqual(Loan.objects.filter(copy=self.copy, returned_at=None).count(), 1)
         self.assertEqual(self.book.available_copy_count, 2)
+
+    def test_http_return_and_reissue_of_same_copy_preserve_stock(self):
+        self.assertEqual(self.issue().status_code, 302)
+        original = Loan.objects.get(copy=self.copy)
+        other_staff = get_user_model().objects.create_user("b04-return-race", is_staff=True)
+        other_staff.groups.add(Group.objects.get(name="Kütüphaneci"))
+        return_client = Client()
+        return_client.force_login(other_staff)
+
+        returned, reissued = self.race(
+            lambda: return_client.post(reverse("circulation:return", args=[original.pk])),
+            lambda: self.issue(self.staff_client, self.other),
+        )
+
+        self.assertEqual(returned, 302)
+        self.assertIn(reissued, (302, 400))
+        original.refresh_from_db()
+        self.copy.refresh_from_db()
+        self.assertIsNotNone(original.returned_at)
+        open_loans = list(Loan.objects.filter(copy=self.copy, returned_at__isnull=True))
+        if reissued == 302:
+            self.assertEqual([loan.member_id for loan in open_loans], [self.other.pk])
+            self.assertEqual(self.copy.status, BookCopy.Status.ON_LOAN)
+            self.assertEqual(self.book.available_copy_count, 2)
+        else:
+            self.assertEqual(open_loans, [])
+            self.assertEqual(self.copy.status, BookCopy.Status.AVAILABLE)
+            self.assertEqual(self.book.available_copy_count, 3)
