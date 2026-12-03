@@ -40,10 +40,14 @@ def borrow_book(*, member_id, copy_id):
     now = timezone.now()
     today = timezone.localdate(now)
     check_account(member_id, today)
-    if member.loans.filter(returned_at__isnull=True).count() >= MAX_ACTIVE_LOANS:
+    active_loans = member.loans.filter(returned_at__isnull=True)
+    if active_loans.count() >= MAX_ACTIVE_LOANS:
         raise ValidationError("Üye üç aktif ödünç sınırına ulaştı.")
     if copy.status != BookCopy.Status.AVAILABLE or copy.loans.filter(returned_at__isnull=True).exists():
         raise ValidationError("Bu kopya zaten ödünçte.")
+    # The member lock serializes this check even when checkouts use different copies.
+    if active_loans.filter(copy__book_id=copy.book_id).exists():
+        raise ValidationError("Üyenin bu kitap için aktif bir ödüncü var.")
     loan = Loan.objects.create(member=member, copy=copy, issued_at=now, due_date=open_day(today + timedelta(days=LOAN_PERIOD_DAYS)))
     CheckoutRequest.objects.filter(member=member, book_id=copy.book_id, status=CheckoutRequest.Status.PENDING).update(status=CheckoutRequest.Status.FULFILLED, loan=loan)
     copy.status = BookCopy.Status.ON_LOAN

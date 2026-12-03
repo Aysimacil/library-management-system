@@ -1,7 +1,9 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
 from decimal import Decimal
+from queue import Queue
 from threading import Barrier
+from time import monotonic, sleep
 from unittest import skipUnless
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
@@ -17,7 +19,7 @@ from django.utils import timezone
 
 from accounts.roles import MEMBER
 from books.models import Book, BookCopy
-from .models import DEFAULT_DAILY_FINE_RATE, DEFAULT_FINE_CAP, Fine, Loan
+from .models import CheckoutRequest, DEFAULT_DAILY_FINE_RATE, DEFAULT_FINE_CAP, Fine, Loan
 from .services import borrow_book, calculate_fine, open_day, pay_fine, renew_loan, return_book
 
 ISTANBUL = ZoneInfo("Europe/Istanbul")
@@ -32,27 +34,30 @@ def member(name):
 class LoanTests(TestCase):
     def setUp(self):
         self.member = member("okur")
-        self.book = Book.objects.create(title="?rnek")
-        self.copies = [BookCopy.objects.create(book=self.book, inventory_code=str(i)) for i in range(4)]
+        books = [Book.objects.create(title=f"Örnek kitap {i + 1}") for i in range(4)]
+        self.book = books[0]
+        self.copies = [BookCopy.objects.create(book=book, inventory_code=str(i)) for i, book in enumerate(books)]
 
     def issue(self, index=0):
         return borrow_book(member_id=self.member.pk, copy_id=self.copies[index].pk)
 
     def test_stock_and_repeated_return(self):
-        self.copies[3].delete()
-        self.copies[2].delete()
+        other_copy = BookCopy.objects.create(book=self.book, inventory_code="SECOND-EXAMPLE")
         self.assertEqual(self.book.available_copy_count, 2)
         with patch("django.utils.timezone.now", return_value=datetime(2026, 10, 19, 10, 0, tzinfo=ISTANBUL)):
             loan = self.issue()
+            with self.assertRaisesMessage(ValidationError, "Bu kopya zaten ödünçte."):
+                self.issue()
         self.assertEqual(self.book.available_copy_count, 1)
-        with self.assertRaises(ValidationError):
-            self.issue()
         self.assertEqual(loan.due_date, date(2026, 11, 2))
         with patch("django.utils.timezone.now", return_value=datetime(2026, 10, 25, 10, 0, tzinfo=ISTANBUL)):
             before = return_book(loan_id=loan.pk)
             after = return_book(loan_id=loan.pk)
-        self.assertEqual(before.returned_at, after.returned_at)
-        self.assertEqual(self.book.available_copy_count, 2)
+            self.assertEqual(before.returned_at, after.returned_at)
+            self.assertEqual(self.book.available_copy_count, 2)
+            reissued = borrow_book(member_id=self.member.pk, copy_id=other_copy.pk)
+        self.assertEqual(self.book.available_copy_count, 1)
+        self.assertEqual(self.member.loans.get(returned_at__isnull=True).pk, reissued.pk)
         self.assertFalse(Fine.objects.exists())
 
     @override_settings(LIBRARY_CLOSED_DATES=["2026-11-09", "2026-11-10"])
@@ -145,7 +150,7 @@ class LoanTests(TestCase):
         with patch.object(BookCopy, "save", side_effect=RuntimeError), self.assertRaises(RuntimeError):
             self.issue()
         self.assertEqual(Loan.objects.count(), 0)
-        self.assertEqual(self.book.available_copy_count, 4)
+        self.assertEqual(self.book.available_copy_count, 1)
 
     def test_history_protected_after_return(self):
         loan = self.issue()
@@ -215,8 +220,54 @@ class ConcurrentLoanTests(TransactionTestCase):
         self.copy.refresh_from_db()
         self.assertEqual(self.copy.status, BookCopy.Status.ON_LOAN)
 
-    def test_member_limit_across_different_copies(self):
-        copies = [BookCopy.objects.create(book=self.book, inventory_code=str(i)) for i in range(4)]
+    def test_same_member_cannot_borrow_two_copies_of_one_book(self):
+        second_copy = BookCopy.objects.create(book=self.book, inventory_code="TEST-2")
+        request = CheckoutRequest.objects.create(member=self.a, book=self.book)
+        self.assertEqual(self.book.available_copy_count, 2)
+        second_backend = Queue()
+
+        def attempt_second_issue():
+            close_old_connections()
+            try:
+                with connection.cursor() as cursor:
+                    cursor.execute("SELECT pg_backend_pid()")
+                    second_backend.put(cursor.fetchone()[0])
+                borrow_book(member_id=self.a.pk, copy_id=second_copy.pk)
+            finally:
+                connections.close_all()
+
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            with transaction.atomic():
+                loan = borrow_book(member_id=self.a.pk, copy_id=self.copy.pk)
+                pending = pool.submit(attempt_second_issue)
+                pid = second_backend.get(timeout=10)
+                # Commit the first loan only after the second transaction is blocked.
+                deadline = monotonic() + 10
+                with connection.cursor() as cursor:
+                    while monotonic() < deadline:
+                        cursor.execute("SELECT pg_backend_pid() = ANY(pg_blocking_pids(%s))", [pid])
+                        if cursor.fetchone()[0]:
+                            break
+                        sleep(0.01)
+                    else:
+                        self.fail("The second checkout did not wait for the first transaction.")
+            with self.assertRaisesMessage(ValidationError, "Üyenin bu kitap için aktif bir ödüncü var."):
+                pending.result(timeout=10)
+
+        self.assertEqual(Loan.objects.filter(member=self.a, copy__book=self.book, returned_at__isnull=True).count(), 1)
+        self.assertEqual(Loan.objects.count(), 1)
+        self.assertEqual(self.book.available_copy_count, 1)
+        second_copy.refresh_from_db()
+        self.assertEqual(second_copy.status, BookCopy.Status.AVAILABLE)
+        self.assertEqual(loan.copy.status, BookCopy.Status.ON_LOAN)
+        request.refresh_from_db()
+        self.assertEqual((request.status, request.loan_id), (CheckoutRequest.Status.FULFILLED, loan.pk))
+
+    def test_member_limit_across_different_books(self):
+        copies = [self.copy]
+        for i in range(3):
+            book = Book.objects.create(title=f"Eşzamanlı limit kitabı {i + 1}")
+            copies.append(BookCopy.objects.create(book=book, inventory_code=f"LIMIT-{i + 1}"))
         for copy in copies[:2]:
             borrow_book(member_id=self.a.pk, copy_id=copy.pk)
         results = self.race([lambda c=c: borrow_book(member_id=self.a.pk, copy_id=c.pk) for c in copies[2:]])
