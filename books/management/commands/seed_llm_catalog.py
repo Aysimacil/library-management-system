@@ -59,26 +59,45 @@ BOOKS = [
 ]
 
 
+CODE_PREFIX = "DEMO-LLM-"
+
+
 class Command(BaseCommand):
-    help = "Öneri denemeleri için açıklamalı, uydurma demo kataloğunu ekler."
+    """Demo kataloğunu tek seferde kurar.
+
+    Kimlik başlıktan veya demirbaş kodundan değil, MARKER biyografili uydurma
+    yazarlardan çıkarılır. Bu yazarlar yalnız bu komutla oluşur ve kitaplara
+    PROTECT ile bağlıdır. Kurulumdan sonra personel başlığı, kodu veya
+    açıklamayı değiştirse de komut hiçbir şey eklemez ve hata vermez.
+
+    Aynı adlı gerçek bir yazar varsa ona dokunulmaz. Demo kitaplar ayrı,
+    MARKER biyografili yazar satırına bağlanır; uydurma bir kitap gerçek bir
+    kişiye bağlanmasın diye bu ikinci satır bilerek oluşturulur.
+    Kategoriler adla paylaşılır; mevcut kategorinin alanları değişmez.
+    """
+
+    help = "Öneri denemeleri için açıklamalı, uydurma demo kataloğunu bir kez kurar."
 
     @transaction.atomic
     def handle(self, *args, **options):
         if settings.PRODUCTION:
             raise CommandError("Bu komut yalnız yerel geliştirme içindir.")
-        created = 0
+        if Book.objects.filter(authors__biography=MARKER).exists():
+            self.stdout.write("Demo kataloğu zaten kurulu; hiçbir şey eklenmedi.")
+            return
+        taken = list(BookCopy.objects.filter(inventory_code__startswith=CODE_PREFIX)
+                     .values_list("inventory_code", flat=True)[:5])
+        if taken:
+            raise CommandError(
+                f"{', '.join(taken)} demirbaş kodu demo dışı bir kayıtta kullanılıyor; hiçbir şey eklenmedi."
+            )
+        authors = {}
         for number, (title, writer, genres, year, description) in enumerate(BOOKS, start=1):
-            code = f"DEMO-LLM-{number:02}"
-            existing = BookCopy.objects.select_related("book").filter(inventory_code=code).first()
-            if existing:
-                if existing.book.title != title:
-                    raise CommandError(f"{code} başka bir kitaba ait.")
-                continue
-            author, _ = Author.objects.get_or_create(name=writer, biography=MARKER)
+            if writer not in authors:
+                authors[writer] = Author.objects.create(name=writer, biography=MARKER)
             book = Book.objects.create(title=title, publication_year=year, description=description)
-            book.authors.add(author)
+            book.authors.add(authors[writer])
             for genre in genres:
                 book.categories.add(Category.objects.get_or_create(name=genre)[0])
-            BookCopy.objects.create(book=book, inventory_code=code, shelf_location="DEMO")
-            created += 1
-        self.stdout.write(f"Demo kataloğu hazır: {created} yeni, {len(BOOKS) - created} mevcut kitap.")
+            BookCopy.objects.create(book=book, inventory_code=f"{CODE_PREFIX}{number:02}", shelf_location="DEMO")
+        self.stdout.write(f"Demo kataloğu kuruldu: {len(BOOKS)} kitap.")
