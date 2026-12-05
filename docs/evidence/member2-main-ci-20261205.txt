@@ -1,0 +1,64 @@
+CEN317 Üye 2 — güncel main CI kanıtı
+Doğrulama tarihi: 5 Aralık 2026 (Europe/Istanbul)
+Main SHA: a757a22f4269eaf4ea9c6f9a33f908a281073f26
+Run: https://github.com/Aysimacil/library-management-system/actions/runs/47514811659
+GitHub Actions günlüklerinden seçilmiş satırlar; tam günlükler ilgili iş bağlantısında.
+Yeni bir Windows yerel koşusu veya canlı Gemini çağrısı değildir.
+
+Linux PostgreSQL
+https://github.com/Aysimacil/library-management-system/actions/runs/47514811659/job/145657890358
+﻿2026-12-05T11:30:34.6259004Z Current runner version: '2.338.2'
+2026-12-05T11:30:34.6284876Z Version: 20261111.635
+2026-12-05T11:30:34.6294249Z Image: ubuntu-26.04
+2026-12-05T11:30:34.6294809Z Version: 20261129.15.1
+2026-12-05T11:30:35.2664180Z Docker daemon API version: '1.54'
+2026-12-05T11:30:35.2860496Z Docker client API version: '1.54'
+2026-12-05T11:30:47.0660189Z   python-version: 3.12
+2026-12-05T11:30:47.2202021Z Successfully set up CPython (3.12.16)
+2026-12-05T11:30:52.1078295Z System check identified no issues (0 silenced).
+2026-12-05T11:30:52.5577882Z No changes detected
+2026-12-05T11:30:58.7415422Z test_returned_loan_blocks_update_and_direct_sql_but_allows_same_code (books.test_integrity.CatalogIntegrityTests.test_returned_loan_blocks_update_and_direct_sql_but_allows_same_code) ... ok
+2026-12-05T11:31:02.6768040Z test_three_copy_request_issue_profile_return_history_and_stock (circulation.test_catalog_integration.CatalogCirculationTests.test_three_copy_request_issue_profile_return_history_and_stock) ... ok
+2026-12-05T11:31:04.8800457Z test_missing_key_skips_without_request (recommendations.test_smoke.GeminiSmokeTests.test_missing_key_skips_without_request) ... ok
+2026-12-05T11:31:08.3167614Z test_same_member_cannot_borrow_two_copies_of_one_book (circulation.test_services.ConcurrentLoanTests.test_same_member_cannot_borrow_two_copies_of_one_book) ... ok
+2026-12-05T11:31:11.5110919Z Ran 144 tests in 15.850s
+2026-12-05T11:31:11.5111401Z OK
+2026-12-05T11:31:11.5576886Z System check identified no issues (0 silenced).
+
+Linux SQLite
+https://github.com/Aysimacil/library-management-system/actions/runs/47514811659/job/145657890516
+﻿2026-12-05T11:30:35.3045882Z Current runner version: '2.338.2'
+2026-12-05T11:30:35.3072993Z Version: 20261111.635
+2026-12-05T11:30:35.3083035Z Image: ubuntu-26.04
+2026-12-05T11:30:35.3084114Z Version: 20261129.15.1
+2026-12-05T11:30:36.1389121Z Docker daemon API version: '1.54'
+2026-12-05T11:30:36.1608161Z Docker client API version: '1.54'
+2026-12-05T11:30:49.1824429Z   python-version: 3.12
+2026-12-05T11:30:49.3423687Z Successfully set up CPython (3.12.16)
+2026-12-05T11:30:54.5289390Z System check identified no issues (0 silenced).
+2026-12-05T11:30:54.9031188Z No changes detected
+2026-12-05T11:30:59.9150820Z test_returned_loan_blocks_update_and_direct_sql_but_allows_same_code (books.test_integrity.CatalogIntegrityTests.test_returned_loan_blocks_update_and_direct_sql_but_allows_same_code) ... ok
+2026-12-05T11:31:02.3690738Z test_three_copy_request_issue_profile_return_history_and_stock (circulation.test_catalog_integration.CatalogCirculationTests.test_three_copy_request_issue_profile_return_history_and_stock) ... ok
+2026-12-05T11:31:03.8977746Z test_missing_key_skips_without_request (recommendations.test_smoke.GeminiSmokeTests.test_missing_key_skips_without_request) ... ok
+2026-12-05T11:31:05.7753435Z test_same_member_cannot_borrow_two_copies_of_one_book (circulation.test_services.ConcurrentLoanTests.test_same_member_cannot_borrow_two_copies_of_one_book) ... skipped 'Requires PostgreSQL row-level locks'
+2026-12-05T11:31:08.9267481Z Ran 144 tests in 11.463s
+2026-12-05T11:31:08.9267871Z OK (skipped=8)
+2026-12-05T11:31:08.9273980Z System check identified no issues (0 silenced).
+
+Windows SQLite
+https://github.com/Aysimacil/library-management-system/actions/runs/47514811659/job/145657890640
+﻿2026-12-05T11:30:34.5915200Z Current runner version: '2.338.2'
+2026-12-05T11:30:34.5949333Z Version: 20261111.635
+2026-12-05T11:30:34.5959212Z Image: windows-2025-vs2026
+2026-12-05T11:30:34.5959958Z Version: 20261129.326.1
+2026-12-05T11:30:40.4417267Z   python-version: 3.12
+2026-12-05T11:30:40.6046098Z Successfully set up CPython (3.12.10)
+2026-12-05T11:31:05.5333121Z System check identified no issues (0 silenced).
+2026-12-05T11:31:06.3990301Z No changes detected
+2026-12-05T11:31:10.9477164Z test_returned_loan_blocks_update_and_direct_sql_but_allows_same_code (books.test_integrity.CatalogIntegrityTests.test_returned_loan_blocks_update_and_direct_sql_but_allows_same_code) ... ok
+2026-12-05T11:31:13.0675953Z test_three_copy_request_issue_profile_return_history_and_stock (circulation.test_catalog_integration.CatalogCirculationTests.test_three_copy_request_issue_profile_return_history_and_stock) ... ok
+2026-12-05T11:31:14.9607656Z test_missing_key_skips_without_request (recommendations.test_smoke.GeminiSmokeTests.test_missing_key_skips_without_request) ... ok
+2026-12-05T11:31:18.1412160Z test_same_member_cannot_borrow_two_copies_of_one_book (circulation.test_services.ConcurrentLoanTests.test_same_member_cannot_borrow_two_copies_of_one_book) ... skipped 'Requires PostgreSQL row-level locks'
+2026-12-05T11:31:21.7513815Z Ran 144 tests in 14.020s
+2026-12-05T11:31:21.7514008Z OK (skipped=8)
+2026-12-05T11:31:21.7520440Z System check identified no issues (0 silenced).

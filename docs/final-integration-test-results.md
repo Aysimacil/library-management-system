@@ -1,6 +1,28 @@
 # CEN317 final entegrasyon test sonuçları
 
-**Karar · CONDITIONALLY READY.** 2 Aralık 2026 provasında katalog, üye hesabı, normal talep/teslim, iade, yenileme, ceza ve ödeme akışları çalıştı. İki görevlinin aynı bekleyen talebi farklı kopyalarla onayladığında iki ödünç oluşması final kabul koşuludur. Katalogdaki Türkçe demirbaş araması ayrı PR'da düzeltildi. Gecikme ve öneri filtreleri ilgili ekip işlerine iletildi.
+**Tarihsel karar — 2 Aralık 2026 · CONDITIONALLY READY.** 2 Aralık 2026 provasında katalog, üye hesabı, normal talep/teslim, iade, yenileme, ceza ve ödeme akışları çalıştı. İki görevlinin aynı bekleyen talebi farklı kopyalarla onayladığında iki ödünç oluşması final kabul koşuludur. Katalogdaki Türkçe demirbaş araması ayrı PR'da düzeltildi. Gecikme ve öneri filtreleri ilgili ekip işlerine iletildi.
+
+## Güncel durum eki — 5 Aralık 2026 / PR #29 sonrası
+
+Bu ek Üye 2'nin kanıt güncellemesidir; aşağıdaki 2 Aralık provası değiştirilmemiştir. Güncel [main `a757a22f4269eaf4ea9c6f9a33f908a281073f26`](https://github.com/Aysimacil/library-management-system/commit/a757a22f4269eaf4ea9c6f9a33f908a281073f26) PR #29 merge commit'idir. PR #23–#29 birleşti; #12, #13 ve #14 Completed olarak kapalıdır. PR #21 main'de değildir; #15'te [Üye 2 teknik kabulü](https://github.com/Aysimacil/library-management-system/issues/15#issuecomment-7437257575) vardır, ortak kabul beklenir.
+
+**P1 çift teslim bulgusu giderildi.** [PR #29](https://github.com/Aysimacil/library-management-system/pull/29) / [a547b58](https://github.com/Aysimacil/library-management-system/commit/a547b58e77adacf691c593c7e318ee73772fa226), aynı üyenin aynı kitap için farklı kopyalarla ikinci aktif ödüncünü mevcut transaction ve üye → kopya kilitleri altında reddeder. `ConcurrentLoanTests.test_same_member_cannot_borrow_two_copies_of_one_book`, ikinci transaction'ın kilitte beklediğini denetler; sonuç tek Loan, ona bağlı tek karşılanmış talep ve stok **2 → 1** olur. Geçmiş/iade ve yeniden ödünç testleri korunur. Son PostgreSQL CI ve yerel koşuda geçti. Tarihsel tablodaki 302 + 302 bulgusu bu sürümün sonucu değildir.
+
+| Son main kontrolü | Keşfedilen | Geçen | Atlanan | Başarısız |
+|---|---:|---:|---:|---:|
+| Linux SQLite CI | 144 | 136 | 8 | 0 |
+| Linux PostgreSQL CI | 144 | 144 | 0 | 0 |
+| Windows SQLite CI | 144 | 136 | 8 | 0 |
+| Yerel SQLite | 144 | 136 | 8 | 0 |
+| Yerel PostgreSQL 18.6 | 144 | 144 | 0 | 0 |
+
+[Main Actions koşusu](https://github.com/Aysimacil/library-management-system/actions/runs/47514811659), [seçilmiş CI günlükleri](evidence/member2-main-ci-20261205.txt), [yeni yerel terminal özeti](evidence/member2-main-local-20261205.txt). System check ve migration dry-run her iki yerel motorda başarılıdır; SQLite'ta yedi PostgreSQL yarışı ve bir PostgreSQL yedek testi atlanır. `circulation.test_services` odak koşusu PostgreSQL'de 13/13, SQLite'ta 9 geçen / 4 atlanandır; tam pakete ilave ayrı test sayılmaz.
+
+Katalog, kopya/raf, kapak, Admin korumaları, stok **3 → 2 → 3**, iade/yeniden teslim ve rollback mevcut otomatik testlerle son main'de doğrulandı. 1 Aralık tam PostgreSQL restore kanıtı tarihsel olarak korunur; yeni tam restore veya yeni tarayıcı provası yapıldığı iddia edilmez. 2 Aralık ekranlarının tarih/SHA bilgisi değiştirilmez.
+
+Kalan gecikme filtresi P2'si ve diğer [#19](https://github.com/Aysimacil/library-management-system/issues/19) işleri ile kategori/öneri bulguları [#18](https://github.com/Aysimacil/library-management-system/issues/18)/[#20](https://github.com/Aysimacil/library-management-system/issues/20) kapsamındadır. **Ortak final kabulü verilmedi; #16 açık kalır.** Üç üyenin rapor katkıları, atıf/sayfa/şekil düzeni ve raporun tamamını okuma/onayı ayrıca gereklidir. Ayrıntılı kişisel teslim: [Üye 2 kanıt paketi](member2-final-evidence.md).
+
+## Tarihsel prova — 2 Aralık 2026
 
 ## Kod tabanı ve ortam
 
