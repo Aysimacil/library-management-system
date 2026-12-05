@@ -116,3 +116,10 @@ iPhone 13 tarayıcı profiliyle (390 × 664 görünüm alanı) WebKit üzerinde
 Dokunarak açılan detayda “1 / 1 kopya müsait” görüldü. Katalog bağlantısıyla
 dönüldüğünde sonuç adresi, arama ve müsaitlik seçimi korundu.
 Her iki sayfada yatay taşma kontrolü geçti. Bu test mobil emülasyonla yapıldı.
+
+
+## Final doğrulama notu — 5 Aralık 2026
+
+[PR #23](https://github.com/Aysimacil/library-management-system/pull/23) main'e birleşmiştir; [Issue #13](https://github.com/Aysimacil/library-management-system/issues/13) Completed olarak kapalıdır. Son doğrulanan sürüm [a757a22](https://github.com/Aysimacil/library-management-system/commit/a757a22f4269eaf4ea9c6f9a33f908a281073f26). Kimlik/silme politikası yukarıdakiyle aynıdır; model veya migration bu belge güncellemesinde değiştirilmedi.
+
+[PR #29](https://github.com/Aysimacil/library-management-system/pull/29) aynı üyeye aynı kitabın farklı kopyalarıyla ikinci aktif teslimi dolaşım servisi içinde engeller. Bu, `Loan.copy → BookCopy.pk` ilişkisinin yerine yeni bir katalog kimliği veya elle stok sayacı getirmez. PostgreSQL'de gerçek kilit beklemesini doğrulayan regresyon ve mevcut geçmişli demirbaş/raf testleri son main'de geçti. [Güncel test ve kanıtlar](member2-final-evidence.md#son-main-testleri).

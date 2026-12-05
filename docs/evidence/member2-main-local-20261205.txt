@@ -1,0 +1,61 @@
+CEN317 Üye 2 — son main yerel doğrulama
+Tarih: 5 Aralık 2026 (Europe/Istanbul)
+Uygulama SHA: a757a22f4269eaf4ea9c6f9a33f908a281073f26
+Çalışma dalı: docs/member2-final-report-update; bu güncelleme yalnız belgelerdir.
+Python 3.12.16 / Django 6.1.2; SQLite 3.54.1; PostgreSQL 18.6 Docker (aarch64).
+Ortam: yalnız sentetik test verisi; yeni member2reportqa DB ve ayrı SQLite dosyası.
+Mevcut demo DB, kirli staging ve diğer worktree dosyaları değiştirilmedi.
+Komutlar: manage.py check; manage.py makemigrations --check --dry-run; manage.py test --verbosity 2; manage.py test circulation.test_services --verbosity 2.
+Aşağıdakiler bu oturumda kaydedilen günlüklerden seçilmiş satırlardır.
+
+sqlite / check
+System check identified no issues (0 silenced).
+
+sqlite / migration
+No changes detected
+
+sqlite / all
+test_returned_loan_blocks_update_and_direct_sql_but_allows_same_code (books.test_integrity.CatalogIntegrityTests.test_returned_loan_blocks_update_and_direct_sql_but_allows_same_code) ... ok
+test_copy_write_failure_rolls_back_loan_request_and_stock (circulation.test_catalog_integration.CatalogCirculationTests.test_copy_write_failure_rolls_back_loan_request_and_stock) ... {"time": "2026-12-05 14:40:02,082", "level": "ERROR", "logger": "django.request", "event": "application_log", "exception_type": "RuntimeError", "frames": [{"file": "exception.py", "line": 56, "function": "inner"}, {"file": "base.py", "line": 199, "function": "_get_response"}, {"file": "decorators.py", "line": 60, "function": "_view_wrapper"}, {"file": "decorators.py", "line": 60, "function": "_view_wrapper"}, {"file": "http.py", "line": 63, "function": "inner"}, {"file": "views.py", "line": 66, "function": "issue"}, {"file": "contextlib.py", "line": 81, "function": "inner"}, {"file": "services.py", "line": 54, "function": "borrow_book"}, {"file": "mock.py", "line": 1139, "function": "__call__"}, {"file": "mock.py", "line": 1143, "function": "_mock_call"}, {"file": "mock.py", "line": 1198, "function": "_execute_mock_call"}], "status": 500, "route": "islemler/teslim/"}
+test_three_copy_request_issue_profile_return_history_and_stock (circulation.test_catalog_integration.CatalogCirculationTests.test_three_copy_request_issue_profile_return_history_and_stock) ... ok
+test_database_and_cover_bundle_can_be_verified_offline (books.test_backups.PostgreSQLBackupTests.test_database_and_cover_bundle_can_be_verified_offline) ... skipped 'Requires PostgreSQL and matching pg_dump client'
+test_http_shelf_update_and_issue_preserve_both_changes (circulation.test_catalog_integration.CatalogCirculationRaceTests.test_http_shelf_update_and_issue_preserve_both_changes) ... skipped 'Requires PostgreSQL row locks'
+test_same_member_cannot_borrow_two_copies_of_one_book (circulation.test_services.ConcurrentLoanTests.test_same_member_cannot_borrow_two_copies_of_one_book) ... skipped 'Requires PostgreSQL row-level locks'
+Ran 144 tests in 4.941s
+OK (skipped=8)
+System check identified no issues (0 silenced).
+
+sqlite / focused
+test_same_member_cannot_borrow_two_copies_of_one_book (circulation.test_services.ConcurrentLoanTests.test_same_member_cannot_borrow_two_copies_of_one_book) ... skipped 'Requires PostgreSQL row-level locks'
+Ran 13 tests in 0.056s
+OK (skipped=4)
+System check identified no issues (0 silenced).
+
+postgresql / check
+System check identified no issues (0 silenced).
+
+postgresql / migration
+No changes detected
+
+postgresql / all
+test_returned_loan_blocks_update_and_direct_sql_but_allows_same_code (books.test_integrity.CatalogIntegrityTests.test_returned_loan_blocks_update_and_direct_sql_but_allows_same_code) ... ok
+test_copy_write_failure_rolls_back_loan_request_and_stock (circulation.test_catalog_integration.CatalogCirculationTests.test_copy_write_failure_rolls_back_loan_request_and_stock) ... {"time": "2026-12-05 14:40:03,528", "level": "ERROR", "logger": "django.request", "event": "application_log", "exception_type": "RuntimeError", "frames": [{"file": "exception.py", "line": 56, "function": "inner"}, {"file": "base.py", "line": 199, "function": "_get_response"}, {"file": "decorators.py", "line": 60, "function": "_view_wrapper"}, {"file": "decorators.py", "line": 60, "function": "_view_wrapper"}, {"file": "http.py", "line": 63, "function": "inner"}, {"file": "views.py", "line": 66, "function": "issue"}, {"file": "contextlib.py", "line": 81, "function": "inner"}, {"file": "services.py", "line": 54, "function": "borrow_book"}, {"file": "mock.py", "line": 1139, "function": "__call__"}, {"file": "mock.py", "line": 1143, "function": "_mock_call"}, {"file": "mock.py", "line": 1198, "function": "_execute_mock_call"}], "status": 500, "route": "islemler/teslim/"}
+test_three_copy_request_issue_profile_return_history_and_stock (circulation.test_catalog_integration.CatalogCirculationTests.test_three_copy_request_issue_profile_return_history_and_stock) ... ok
+test_database_and_cover_bundle_can_be_verified_offline (books.test_backups.PostgreSQLBackupTests.test_database_and_cover_bundle_can_be_verified_offline) ... ok
+test_http_shelf_update_and_issue_preserve_both_changes (circulation.test_catalog_integration.CatalogCirculationRaceTests.test_http_shelf_update_and_issue_preserve_both_changes) ... ok
+test_same_member_cannot_borrow_two_copies_of_one_book (circulation.test_services.ConcurrentLoanTests.test_same_member_cannot_borrow_two_copies_of_one_book) ... ok
+Ran 144 tests in 8.803s
+OK
+System check identified no issues (0 silenced).
+
+postgresql / focused
+test_same_member_cannot_borrow_two_copies_of_one_book (circulation.test_services.ConcurrentLoanTests.test_same_member_cannot_borrow_two_copies_of_one_book) ... ok
+Ran 13 tests in 0.345s
+OK
+System check identified no issues (0 silenced).
+
+SQLite 144 keşfedilen / 136 geçen / 8 atlanan / 0 başarısız. PostgreSQL 144/144/0/0.
+Odak testi tam paketin alt kümesidir; test toplamına eklenmez.
+RuntimeError/test-only failure ve cover_publish_retry_required, mevcut testlerin kasıtlı hata enjeksiyonlarıdır.
+Stok ve geçmiş sonuçları named test assertionlarıyla doğrulanmıştır; yeni tarayıcı ekran kaydı değildir.
+Tam restore provası 1 Aralık tarihsel kaydıdır; bu oturumda PostgreSQL yedek otomatik testi çalışmıştır.
