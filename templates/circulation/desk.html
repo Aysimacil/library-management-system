@@ -22,13 +22,13 @@
   </div>
   <form class="inline" method="get">
     <label>Demirbaş kodu
-      <input type="text" name="copy" value="{{ request.GET.copy }}" placeholder="Örn: KITAP-001">
+      <input type="text" name="copy" value="{{ copy_code }}" placeholder="Örn: KITAP-001">
     </label>
     {% if request.GET.q %}<input type="hidden" name="q" value="{{ request.GET.q }}">{% endif %}
     {% if request.GET.member %}<input type="hidden" name="member" value="{{ request.GET.member }}">{% endif %}
     {% if overdue %}<input type="hidden" name="overdue" value="1">{% endif %}
     <button class="button secondary" type="submit">Kopyayı bul</button>
-    {% if request.GET.copy %}
+    {% if copy_code %}
       <a class="button secondary" href="{% url 'circulation:desk' %}">Temizle</a>
     {% endif %}
   </form>
@@ -59,8 +59,8 @@
         </div>
       {% endif %}
     </div>
-  {% elif request.GET.copy %}
-    <p class="notice error" style="margin-top: 0.75rem;">"{{ request.GET.copy }}" demirbaş koduna ait kopya bulunamadı.</p>
+  {% elif copy_code %}
+    <p class="notice error" style="margin-top: 0.75rem;">"{{ copy_code }}" demirbaş koduna ait kopya bulunamadı.</p>
   {% endif %}
 </section>
 
@@ -121,7 +121,7 @@
         <ul class="record-list">
           {% for member in members %}
             <li>
-              <a href="?member={{ member.username|urlencode }}&amp;copy={{ request.GET.copy|urlencode }}&amp;q={{ request.GET.q|urlencode }}">
+              <a href="?member={{ member.username|urlencode }}&amp;copy={{ copy_code|urlencode }}&amp;q={{ request.GET.q|urlencode }}">
                 {{ member.username }} ile teslim başlat
               </a>
             </li>
