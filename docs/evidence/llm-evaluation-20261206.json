@@ -1,0 +1,311 @@
+{
+  "summary": {
+    "date": "2026-12-06T21:45:24+03:00",
+    "model": "gemini-3.5-flash-lite",
+    "queries": 10,
+    "expected_first": 10,
+    "expected_in_results": 10,
+    "errors": 0,
+    "out_of_catalog_ids": 0
+  },
+  "records": [
+    {
+      "no": 1,
+      "query": "Astronomiye başlamak istiyorum",
+      "expected": "Gece Göğüne Giriş",
+      "local_candidates": [
+        "Gece Göğüne Giriş"
+      ],
+      "error": null,
+      "seconds": 0.88,
+      "raw_ids": 1,
+      "out_of_catalog_ids": 0,
+      "rank": 1,
+      "results": [
+        {
+          "title": "Gece Göğüne Giriş",
+          "reason": "Astronomiye yeni başlayanlar için ideal olan bu kitap, sade diliyle takımyıldızları ve teleskop seçimini anlatmaktadır.",
+          "has_description": true,
+          "copy_ratio": 0.7
+        }
+      ]
+    },
+    {
+      "no": 2,
+      "query": "Süpernova ve yıldız evrimi",
+      "expected": "Yıldızların Ömrü",
+      "local_candidates": [
+        "Yıldızların Ömrü",
+        "Gece Göğüne Giriş"
+      ],
+      "error": null,
+      "seconds": 1.01,
+      "raw_ids": 2,
+      "out_of_catalog_ids": 0,
+      "rank": 1,
+      "results": [
+        {
+          "title": "Yıldızların Ömrü",
+          "reason": "Yüksek maç skoru ve ileri düzey astrofizik içeriğiyle okurun bilimsel talebini doğrudan karşılar.",
+          "has_description": true,
+          "copy_ratio": 0.45
+        },
+        {
+          "title": "Gece Göğüne Giriş",
+          "reason": "Astroloji ve astronomiye yeni başlayanlar için sade anlatımıyla uygun bir başlangıç kitabıdır.",
+          "has_description": true,
+          "copy_ratio": 0.47
+        }
+      ]
+    },
+    {
+      "no": 3,
+      "query": "Python öğrenmek istiyorum",
+      "expected": "Python ile İlk Adım",
+      "local_candidates": [
+        "Python ile İlk Adım"
+      ],
+      "error": null,
+      "seconds": 0.98,
+      "raw_ids": 1,
+      "out_of_catalog_ids": 0,
+      "rank": 1,
+      "results": [
+        {
+          "title": "Python ile İlk Adım",
+          "reason": "Python konusuna uygunluğu ve başlangıç seviyesine hitap eden içeriğiyle güvenli bir tercihtir.",
+          "has_description": true,
+          "copy_ratio": 0.25
+        }
+      ]
+    },
+    {
+      "no": 4,
+      "query": "Veri yapıları ve algoritmalar",
+      "expected": "Veri Yapıları Atölyesi",
+      "local_candidates": [
+        "Veri Yapıları Atölyesi",
+        "İklim Defteri"
+      ],
+      "error": null,
+      "seconds": 1.06,
+      "raw_ids": 1,
+      "out_of_catalog_ids": 0,
+      "rank": 1,
+      "results": [
+        {
+          "title": "Veri Yapıları Atölyesi",
+          "reason": "Veri ve yapı konularıyla eşleşen bu kitap, algoritma analizi içeriğiyle beklentinizi karşılar.",
+          "has_description": true,
+          "copy_ratio": 0.48
+        }
+      ]
+    },
+    {
+      "no": 5,
+      "query": "Yapay zekâ öğrenmek istiyorum",
+      "expected": "Makine Öğrenmesine Merhaba",
+      "local_candidates": [
+        "Makine Öğrenmesine Merhaba",
+        "Son Robotun Günlüğü",
+        "Teknoloji ve Ahlak",
+        "Beyaz Diş"
+      ],
+      "error": null,
+      "seconds": 1.14,
+      "raw_ids": 3,
+      "out_of_catalog_ids": 0,
+      "rank": 1,
+      "results": [
+        {
+          "title": "Makine Öğrenmesine Merhaba",
+          "reason": "Yapay zeka ve makine ogrenmesini temel kavramlariyla ele aldigi ve eslesen konulara sahip oldugu icin uygundur.",
+          "has_description": true,
+          "copy_ratio": 0.55
+        },
+        {
+          "title": "Son Robotun Günlüğü",
+          "reason": "Yapay zeka uzerine sorular sormasi ve okurun ilgi alanlariyla dogrudan ortusmesi nedeniyle secilmistir.",
+          "has_description": true,
+          "copy_ratio": 0.34
+        },
+        {
+          "title": "Teknoloji ve Ahlak",
+          "reason": "Yapay zeka cagindaki etik tartismalari ele aldigi icin okurun tercih ettigi konuya uygundur.",
+          "has_description": true,
+          "copy_ratio": 0.44
+        }
+      ]
+    },
+    {
+      "no": 6,
+      "query": "Şifreleme ve ağ güvenliği",
+      "expected": "Güvenli Ağlar",
+      "local_candidates": [
+        "Güvenli Ağlar",
+        "Ormanın Sessizliği",
+        "İklim Defteri",
+        "Beyaz Diş",
+        "Teknoloji ve Ahlak",
+        "Veri Yapıları Atölyesi"
+      ],
+      "error": null,
+      "seconds": 0.82,
+      "raw_ids": 1,
+      "out_of_catalog_ids": 0,
+      "rank": 1,
+      "results": [
+        {
+          "title": "Güvenli Ağlar",
+          "reason": "Şifreleme konusundaki aramanıza ve bilgisayar güvenliği ilgi alanınıza mükemmel uyum sağlar.",
+          "has_description": true,
+          "copy_ratio": 0.37
+        }
+      ]
+    },
+    {
+      "no": 7,
+      "query": "Tarih romanı okumak istiyorum",
+      "expected": "Surların Ardında",
+      "local_candidates": [
+        "Surların Ardında",
+        "Anadolu'nun Eski Yolları",
+        "Cumhuriyet'in İlk Öğretmenleri",
+        "Beyaz Diş",
+        "Saat Kulesi Cinayeti",
+        "Soruların Peşinde"
+      ],
+      "error": null,
+      "seconds": 1.12,
+      "raw_ids": 3,
+      "out_of_catalog_ids": 0,
+      "rank": 1,
+      "results": [
+        {
+          "title": "Surların Ardında",
+          "reason": "Osmanlı dönemini konu alan tarih romanı kategorisinde olduğu için tarih ve roman tercihinize çok uygundur.",
+          "has_description": true,
+          "copy_ratio": 0.34
+        },
+        {
+          "title": "Anadolu'nun Eski Yolları",
+          "reason": "Hititlerden Selçuklulara Anadolu tarihini ele alması, tarih alanındaki okuma beklentinizi tam olarak karşılar.",
+          "has_description": true,
+          "copy_ratio": 0.57
+        },
+        {
+          "title": "Cumhuriyet'in İlk Öğretmenleri",
+          "reason": "Cumhuriyet dönemi eğitim mücadelesini inceleyen tarih odaklı içeriğiyle ilgi alanınızla doğrudan uyuşur.",
+          "has_description": true,
+          "copy_ratio": 0.51
+        }
+      ]
+    },
+    {
+      "no": 8,
+      "query": "Polisiye cinayet romanı",
+      "expected": "Saat Kulesi Cinayeti",
+      "local_candidates": [
+        "Saat Kulesi Cinayeti",
+        "Kayıp Tablo",
+        "Beyaz Diş",
+        "Surların Ardında"
+      ],
+      "error": null,
+      "seconds": 1.21,
+      "raw_ids": 3,
+      "out_of_catalog_ids": 0,
+      "rank": 1,
+      "results": [
+        {
+          "title": "Saat Kulesi Cinayeti",
+          "reason": "Polisiye türündeki bu kitap, yüksek eşleşme puanı ve kasabada geçen cinayet konusuyla okurun güvenli tercihlerine tamamen uygundur.",
+          "has_description": true,
+          "copy_ratio": 0.39
+        },
+        {
+          "title": "Kayıp Tablo",
+          "reason": "Polisiye kategorisinde yer alan bu eser, tablodan yola çıkan soruşturma konusuyla okurun aradığı nitelikleri taşımaktadır.",
+          "has_description": true,
+          "copy_ratio": 0.33
+        },
+        {
+          "title": "Beyaz Diş",
+          "reason": "Roman türünde olması nedeniyle okurun seçimleriyle eşleşen bu eser, yaban hayatındaki bir köpeğin hikâyesini ele alır.",
+          "has_description": true,
+          "copy_ratio": 0.07
+        }
+      ]
+    },
+    {
+      "no": 9,
+      "query": "İklim değişikliği",
+      "expected": "İklim Defteri",
+      "local_candidates": [
+        "İklim Defteri"
+      ],
+      "error": null,
+      "seconds": 0.8,
+      "raw_ids": 1,
+      "out_of_catalog_ids": 0,
+      "rank": 1,
+      "results": [
+        {
+          "title": "İklim Defteri",
+          "reason": "İklim konusuyla tam uyumlu olan bu kitap, değişim nedenlerini ve çözümleri verilerle incelediği için güvenli bir seçimdir.",
+          "has_description": true,
+          "copy_ratio": 0.45
+        }
+      ]
+    },
+    {
+      "no": 10,
+      "query": "Çocuklar için matematik",
+      "expected": "Sayılar Ormanı",
+      "local_candidates": [
+        "Sayılar Ormanı",
+        "Makine Öğrenmesine Merhaba"
+      ],
+      "error": null,
+      "seconds": 0.98,
+      "raw_ids": 2,
+      "out_of_catalog_ids": 0,
+      "rank": 1,
+      "results": [
+        {
+          "title": "Sayılar Ormanı",
+          "reason": "Matematik konusuna uygunluğu ve orman macerasıyla temel işlemleri öğretmesi nedeniyle bu kitap seçilmiştir.",
+          "has_description": true,
+          "copy_ratio": 0.41
+        },
+        {
+          "title": "Makine Öğrenmesine Merhaba",
+          "reason": "Matematik korkusu olanlara hitap eden yapay zekâ ve makine öğrenmesi temellerini içermesiyle uygundur.",
+          "has_description": true,
+          "copy_ratio": 0.43
+        }
+      ]
+    },
+    {
+      "no": "K",
+      "query": "Şiir",
+      "expected": "Rüzgârın Dili",
+      "local_candidates": [
+        "Rüzgârın Dili"
+      ],
+      "error": null,
+      "seconds": 1.11,
+      "raw_ids": 1,
+      "out_of_catalog_ids": 0,
+      "rank": 1,
+      "results": [
+        {
+          "title": "Rüzgârın Dili",
+          "reason": "",
+          "has_description": false,
+          "copy_ratio": 0.0
+        }
+      ]
+    }
+  ]
+}
