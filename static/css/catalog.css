@@ -31,6 +31,7 @@ button, .button {
 button:hover, .button:hover { background: #193e30; color: white; }
 .secondary, button.secondary { color: var(--forest); background: transparent; border-color: #bac7bc; }
 .secondary:hover { background: var(--soft); color: var(--forest); }
+button.small, .button.small { padding: .35rem .75rem; min-height: 36px; font-size: .85rem; }
 button:disabled { opacity: .65; cursor: progress; }
 input, select { padding: .65rem .8rem; color: var(--ink); background: white; border: 1px solid #b7c2b8; border-radius: .4rem; max-width: 100%; min-height: 44px; }
 input[type="checkbox"] { accent-color: var(--forest); width: 1.1rem; min-height: 1.1rem; margin: 0; flex: none; }
@@ -102,6 +103,9 @@ dd { margin: .25rem 0 0; font-weight: 600; }
 .dashboard-split > .panel { margin: 0; }
 .panel .section-heading { margin-top: 0; }
 .panel > h2 { margin-bottom: 1.2rem; }
+.panel-heading { margin-bottom: 1rem; }
+.panel-heading h2 { margin-bottom: .25rem; }
+.panel-heading p { margin-top: 0; }
 .large-number { font: 3rem Georgia, serif; margin: .5rem 0; }
 .balance { font-size: 1.4rem; font-weight: 600; }
 meter { width: 100%; accent-color: var(--forest); height: 1rem; }
@@ -119,6 +123,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 1.5rem 0; }
 .loan-card .tag { margin: 0 0 .5rem; }
 .late { background: #f7e5db; color: #8a3826; }
 .late-text { color: #8a3826; }
+.tag.overdue { background: #faeee8; color: #8a3826; border: 1px solid #e5bca9; font-weight: 600; }
 .table-scroll { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: .85rem; }
 th, td { text-align: left; border-bottom: 1px solid var(--line); padding: .85rem .65rem; }

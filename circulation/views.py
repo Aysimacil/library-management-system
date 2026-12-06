@@ -32,7 +32,8 @@ def desk(request):
         active = active.filter(Q(member__username__icontains=q) | Q(copy__inventory_code__icontains=q) | Q(copy__book__title__icontains=q))
         copies = copies.filter(Q(inventory_code__icontains=q) | Q(book__title__icontains=q))
         members = members.filter(username__icontains=q)
-    if request.GET.get("overdue"):
+    overdue = bool(request.GET.get("overdue"))
+    if overdue:
         active = active.filter(due_date__lt=timezone.localdate())
     fines = Fine.objects.select_related("loan__member", "loan__copy__book").filter(paid_at=None)
     if q:
@@ -52,7 +53,7 @@ def desk(request):
         "loans": active[:100], "copies": copies[:25] if q else [], "members": members[:25] if q else [],
         "fines": fines[:100] if request.user.has_perm("circulation.view_fine") else [],
         "pending": CheckoutRequest.objects.filter(status="PENDING").select_related("member", "book").order_by("created_at")[:100],
-        "today": timezone.localdate(), "overview": overview, "selected_copy": selected_copy, "selected_loan": selected_loan, "default_daily_rate": DEFAULT_DAILY_FINE_RATE, "default_fine_cap": DEFAULT_FINE_CAP,
+        "today": timezone.localdate(), "overdue": overdue, "overview": overview, "selected_copy": selected_copy, "selected_loan": selected_loan, "default_daily_rate": DEFAULT_DAILY_FINE_RATE, "default_fine_cap": DEFAULT_FINE_CAP,
     })
 
 
