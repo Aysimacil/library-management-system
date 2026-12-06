@@ -122,7 +122,10 @@ class CirculationJourneyTests(TestCase):
             self.assertContains(desk, '<input type="hidden" name="overdue" value="1">', html=True)
 
             self.login(self.member_client, member.username)
-            self.assertContains(self.member_client.get(reverse("accounts:profile")), "50,00 TL")
+            profile = self.member_client.get(reverse("accounts:profile"))
+            self.assertContains(profile, "50,00 TL")
+            self.assertContains(profile, "Hesabında gecikmiş kitap bulunduğu için")
+            self.assertNotContains(profile, "ceza (0 TL)")
 
             self.staff_client.post(reverse("circulation:return", args=[loan.pk]))
             fine = Fine.objects.get(loan=loan)
@@ -131,7 +134,9 @@ class CirculationJourneyTests(TestCase):
             # Ödenmemiş ceza varken yeni talep kabul edilmez.
             self.member_client.post(reverse("circulation:request", args=[self.book.pk]))
             self.assertFalse(CheckoutRequest.objects.filter(member=member, status="PENDING").exists())
-            self.assertEqual(self.member_client.get(reverse("accounts:profile")).context["debt"], Decimal("50.00"))
+            profile = self.member_client.get(reverse("accounts:profile"))
+            self.assertEqual(profile.context["debt"], Decimal("50.00"))
+            self.assertContains(profile, "Hesabında 50,00 TL ödenmemiş ceza bulunduğu için")
 
             desk = self.staff_client.get(reverse("circulation:desk"))
             pay_url = reverse("circulation:pay", args=[fine.pk])

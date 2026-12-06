@@ -16,12 +16,12 @@
 <div class="metric-grid">
   <div class="metric"><span>Aktif ödünç</span><strong>{{ active_count }} <small>/ {{ max_active_loans }}</small></strong></div>
   <div class="metric"><span>Gecikmiş kitap</span><strong>{{ overdue_count }}</strong></div>
-  <div class="metric"><span>Ödenmemiş ceza</span><strong>{{ debt }} <small>TL</small></strong></div>
+  <div class="metric"><span>Ödenmemiş ceza</span><strong>{{ debt|floatformat:2 }} <small>TL</small></strong></div>
 </div>
 
 {% if debt > 0 or overdue_count > 0 %}
   <p class="notice error">
-    Hesabında gecikmiş kitap veya ödenmemiş ceza ({{ debt }} TL) bulunduğu için yeni ödünç alma ve süre uzatma işlemleri kısıtlanmıştır.
+    Hesabında {% if overdue_count and debt > 0 %}gecikmiş kitap ve {{ debt|floatformat:2 }} TL ödenmemiş ceza{% elif debt > 0 %}{{ debt|floatformat:2 }} TL ödenmemiş ceza{% else %}gecikmiş kitap{% endif %} bulunduğu için yeni ödünç alma ve süre uzatma işlemleri kısıtlanmıştır.
   </p>
 {% endif %}
 
