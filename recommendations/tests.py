@@ -196,3 +196,12 @@ class RecommendationTests(TestCase):
         self.assertIn(book, candidate_books("bilim")[0])
         self.assertEqual(candidate_books("bilim", category=city)[0], [book])
         self.assertEqual(candidate_books("şehir", category=science)[0], [book])
+
+    @patch("recommendations.services.fetch_suggestions")
+    def test_gemini_picks_are_shown_in_local_ranking_order(self, provider):
+        best = Book.objects.create(title="Astronomi Atlası", description="Astronomi")
+        provider.return_value = [{"id": self.book.pk, "summary": "İkinci"}, {"id": best.pk, "summary": "Birinci"}]
+        result = recommend(self.user, "astronomi")
+        self.assertEqual(result.source, AI)
+        self.assertEqual([book.pk for book, _ in result.items], [best.pk, self.book.pk])
+        self.assertEqual([text for _, text in result.items], ["Birinci", "İkinci"])

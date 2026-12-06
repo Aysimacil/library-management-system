@@ -1,0 +1,310 @@
+{
+  "summary": {
+    "date": "2026-12-06T21:56:01+03:00",
+    "model": "gemini-3.5-flash-lite",
+    "queries": 10,
+    "expected_first": 8,
+    "expected_in_results": 9,
+    "errors": 0,
+    "out_of_catalog_ids": 0
+  },
+  "records": [
+    {
+      "no": 1,
+      "query": "Astronomiye başlamak istiyorum",
+      "expected": "Gece Göğüne Giriş",
+      "local_candidates": [
+        "Gece Göğüne Giriş"
+      ],
+      "error": null,
+      "seconds": 1.06,
+      "provider_error": null,
+      "raw_ids": 1,
+      "out_of_catalog_ids": 0,
+      "rank": 1,
+      "results": [
+        {
+          "title": "Gece Göğüne Giriş",
+          "reason": "Merak ettiğin gök cisimlerini ve ekipmanları en temelden başlayarak sade bir dille öğreten harika bir rehberdir.",
+          "has_description": true,
+          "copy_ratio": 0.33
+        }
+      ]
+    },
+    {
+      "no": 2,
+      "query": "Süpernova ve yıldız evrimi",
+      "expected": "Yıldızların Ömrü",
+      "local_candidates": [
+        "Yıldızların Ömrü",
+        "Gece Göğüne Giriş"
+      ],
+      "error": null,
+      "seconds": 0.98,
+      "provider_error": null,
+      "raw_ids": 2,
+      "out_of_catalog_ids": 0,
+      "rank": 2,
+      "results": [
+        {
+          "title": "Gece Göğüne Giriş",
+          "reason": "Merak ettiğin gök bilimi yolculuğuna zahmetsizce adım atmanı sağlayacak temel bilgileri içerir.",
+          "has_description": true,
+          "copy_ratio": 0.28
+        },
+        {
+          "title": "Yıldızların Ömrü",
+          "reason": "Derinlemesine teorik incelemeler aradığın için evrenin karmaşık yasalarını formüllerle kavratır.",
+          "has_description": true,
+          "copy_ratio": 0.2
+        }
+      ]
+    },
+    {
+      "no": 3,
+      "query": "Python öğrenmek istiyorum",
+      "expected": "Python ile İlk Adım",
+      "local_candidates": [
+        "Python ile İlk Adım"
+      ],
+      "error": null,
+      "seconds": 0.91,
+      "provider_error": null,
+      "raw_ids": 1,
+      "out_of_catalog_ids": 0,
+      "rank": 1,
+      "results": [
+        {
+          "title": "Python ile İlk Adım",
+          "reason": "Programlama dünyasına hızlı bir başlangıç yapmanı sağlayacak temel konuları sade bir dille işler.",
+          "has_description": true,
+          "copy_ratio": 0.41
+        }
+      ]
+    },
+    {
+      "no": 4,
+      "query": "Veri yapıları ve algoritmalar",
+      "expected": "Veri Yapıları Atölyesi",
+      "local_candidates": [
+        "Veri Yapıları Atölyesi",
+        "İklim Defteri"
+      ],
+      "error": null,
+      "seconds": 0.81,
+      "provider_error": null,
+      "raw_ids": 1,
+      "out_of_catalog_ids": 0,
+      "rank": 1,
+      "results": [
+        {
+          "title": "Veri Yapıları Atölyesi",
+          "reason": "İleri düzey konuları pratik yaparak öğrenmek istediğin için çalışma alanında doğrudan rehberlik eder.",
+          "has_description": true,
+          "copy_ratio": 0.22
+        }
+      ]
+    },
+    {
+      "no": 5,
+      "query": "Yapay zekâ öğrenmek istiyorum",
+      "expected": "Makine Öğrenmesine Merhaba",
+      "local_candidates": [
+        "Makine Öğrenmesine Merhaba",
+        "Son Robotun Günlüğü",
+        "Teknoloji ve Ahlak",
+        "Beyaz Diş"
+      ],
+      "error": null,
+      "seconds": 1.14,
+      "provider_error": null,
+      "raw_ids": 3,
+      "out_of_catalog_ids": 0,
+      "rank": 1,
+      "results": [
+        {
+          "title": "Makine Öğrenmesine Merhaba",
+          "reason": "Matematik kaygısı taşımadan temel kavramları öğrenmek istediğin için senin adına harika bir ilk adım.",
+          "has_description": true,
+          "copy_ratio": 0.42
+        },
+        {
+          "title": "Son Robotun Günlüğü",
+          "reason": "Bilinç ve varoluş sorgulamalarını kurgusal bir dünyada okumayı tercih ettiğin için beklentini karşılar.",
+          "has_description": true,
+          "copy_ratio": 0.25
+        },
+        {
+          "title": "Teknoloji ve Ahlak",
+          "reason": "Etik ve sorumluluk tartışmalarına odaklandığı için çağdaş tartışmaları derinlemesine inceler.",
+          "has_description": true,
+          "copy_ratio": 0.48
+        }
+      ]
+    },
+    {
+      "no": 6,
+      "query": "Şifreleme ve ağ güvenliği",
+      "expected": "Güvenli Ağlar",
+      "local_candidates": [
+        "Güvenli Ağlar",
+        "Ormanın Sessizliği",
+        "İklim Defteri",
+        "Beyaz Diş",
+        "Teknoloji ve Ahlak",
+        "Veri Yapıları Atölyesi"
+      ],
+      "error": null,
+      "seconds": 1.02,
+      "provider_error": null,
+      "raw_ids": 1,
+      "out_of_catalog_ids": 0,
+      "rank": 1,
+      "results": [
+        {
+          "title": "Güvenli Ağlar",
+          "reason": "Güvenlik protokollerini merak ettiğin için ağ sistemlerindeki gizlilik yöntemlerini öğrenmeni sağlar.",
+          "has_description": true,
+          "copy_ratio": 0.27
+        }
+      ]
+    },
+    {
+      "no": 7,
+      "query": "Tarih romanı okumak istiyorum",
+      "expected": "Surların Ardında",
+      "local_candidates": [
+        "Surların Ardında",
+        "Anadolu'nun Eski Yolları",
+        "Cumhuriyet'in İlk Öğretmenleri",
+        "Beyaz Diş",
+        "Saat Kulesi Cinayeti",
+        "Soruların Peşinde"
+      ],
+      "error": null,
+      "seconds": 1.1,
+      "provider_error": null,
+      "raw_ids": 3,
+      "out_of_catalog_ids": 0,
+      "rank": 1,
+      "results": [
+        {
+          "title": "Surların Ardında",
+          "reason": "Geçmişin atmosferini ve sanat dünyasını solumak isteyenler için aradığın dönemi başarıyla yansıtır.",
+          "has_description": true,
+          "copy_ratio": 0.27
+        },
+        {
+          "title": "Anadolu'nun Eski Yolları",
+          "reason": "Medeniyetlerin izini sürmeyi seven meraklılar için ticaret yolları üzerinden farklı bir bakış sunar.",
+          "has_description": true,
+          "copy_ratio": 0.44
+        },
+        {
+          "title": "Cumhuriyet'in İlk Öğretmenleri",
+          "reason": "Eğitim mücadelesine odaklanan yapısıyla yakın dönemin ruhunu derinlemesine hissettirir.",
+          "has_description": true,
+          "copy_ratio": 0.29
+        }
+      ]
+    },
+    {
+      "no": 8,
+      "query": "Polisiye cinayet romanı",
+      "expected": "Saat Kulesi Cinayeti",
+      "local_candidates": [
+        "Saat Kulesi Cinayeti",
+        "Kayıp Tablo",
+        "Beyaz Diş",
+        "Surların Ardında"
+      ],
+      "error": null,
+      "seconds": 1.07,
+      "provider_error": null,
+      "raw_ids": 2,
+      "out_of_catalog_ids": 0,
+      "rank": 1,
+      "results": [
+        {
+          "title": "Saat Kulesi Cinayeti",
+          "reason": "Kasabadaki gizemli olayı araştıran dedektif temalı eser, aradığın türde sürükleyici bir okuma sunar.",
+          "has_description": true,
+          "copy_ratio": 0.34
+        },
+        {
+          "title": "Kayıp Tablo",
+          "reason": "Çalınan eserin peşine düşen komiserin soruşturması, türün meraklıları için ideal bir takip deneyimi yaşatır.",
+          "has_description": true,
+          "copy_ratio": 0.41
+        }
+      ]
+    },
+    {
+      "no": 9,
+      "query": "İklim değişikliği",
+      "expected": "İklim Defteri",
+      "local_candidates": [
+        "İklim Defteri"
+      ],
+      "error": null,
+      "seconds": 0.9,
+      "provider_error": null,
+      "raw_ids": 1,
+      "out_of_catalog_ids": 0,
+      "rank": 1,
+      "results": [
+        {
+          "title": "İklim Defteri",
+          "reason": "Doğa ve bilimsel gerçekleri bir arada görmek isteyenler için çevre sorunlarının temel nedenlerini anlaşılır kıldığı için uygundur.",
+          "has_description": true,
+          "copy_ratio": 0.25
+        }
+      ]
+    },
+    {
+      "no": 10,
+      "query": "Çocuklar için matematik",
+      "expected": "Sayılar Ormanı",
+      "local_candidates": [
+        "Sayılar Ormanı",
+        "Makine Öğrenmesine Merhaba"
+      ],
+      "error": null,
+      "seconds": 0.99,
+      "provider_error": null,
+      "raw_ids": 1,
+      "out_of_catalog_ids": 0,
+      "rank": null,
+      "results": [
+        {
+          "title": "Makine Öğrenmesine Merhaba",
+          "reason": "Sayılara mesafeli olanlar için temel kavramları korkutmadan sade biçimde anlattığından aradığın rehberdir.",
+          "has_description": true,
+          "copy_ratio": 0.42
+        }
+      ]
+    },
+    {
+      "no": "K",
+      "query": "Şiir",
+      "expected": "Rüzgârın Dili",
+      "local_candidates": [
+        "Rüzgârın Dili"
+      ],
+      "error": null,
+      "seconds": 0.84,
+      "provider_error": null,
+      "raw_ids": 1,
+      "out_of_catalog_ids": 0,
+      "rank": 1,
+      "results": [
+        {
+          "title": "Rüzgârın Dili",
+          "reason": "",
+          "has_description": false,
+          "copy_ratio": 0.0
+        }
+      ]
+    }
+  ]
+}
