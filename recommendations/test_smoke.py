@@ -11,7 +11,7 @@ from .services import RecommendationUnavailable
 
 class GeminiSmokeTests(TestCase):
     @override_settings(LLM_API_KEY="")
-    @patch("recommendations.management.commands.smoke_gemini.recommend")
+    @patch("recommendations.management.commands.smoke_gemini.ai_recommend")
     def test_missing_key_skips_without_request(self, provider):
         output = StringIO()
         call_command("smoke_gemini", live=True, stdout=output)
@@ -19,7 +19,7 @@ class GeminiSmokeTests(TestCase):
         provider.assert_not_called()
 
     @override_settings(LLM_API_KEY="unit-test-secret")
-    @patch("recommendations.management.commands.smoke_gemini.recommend")
+    @patch("recommendations.management.commands.smoke_gemini.ai_recommend")
     def test_key_alone_is_not_opt_in(self, provider):
         output = StringIO()
         call_command("smoke_gemini", stdout=output)
@@ -27,7 +27,7 @@ class GeminiSmokeTests(TestCase):
         provider.assert_not_called()
 
     @override_settings(LLM_API_KEY="unit-test-secret")
-    @patch("recommendations.management.commands.smoke_gemini.recommend")
+    @patch("recommendations.management.commands.smoke_gemini.ai_recommend")
     def test_opt_in_uses_active_account_and_rejects_empty_or_failed_result(self, provider):
         user = get_user_model().objects.create_user("smoke")
         provider.return_value = []

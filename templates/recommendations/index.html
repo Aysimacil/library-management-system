@@ -15,11 +15,13 @@
 </section>
 <section aria-label="Öneri sonuçları">
 {% if results != None %}
-    <div class="section-heading"><h2>Senin için seçilenler</h2><span class="tag">Yapay zekâ önerisi</span></div>
-    <div class="recommendation-results">{% for book,summary in results %}
+    <div class="section-heading"><h2>Senin için seçilenler</h2>{% if results.items %}{% if results.source == "catalog" %}<span class="tag">Katalog eşleşmesi</span>{% else %}<span class="tag">Yapay zekâ önerisi</span>{% endif %}{% endif %}</div>
+    {% if results.notice %}<p class="notice" role="status">{{ results.notice }}</p>{% endif %}
+    <div class="recommendation-results">{% for book,summary in results.items %}
     <article class="loan-card">{% include "books/includes/cover.html" %}<div>
         <h2><a href="{% url 'books:detail' book.pk %}">{{ book.title }}</a></h2>
-        {% if summary %}<p>{{ summary }}</p>{% else %}<p class="muted">Bu kitap için katalog açıklaması bulunmuyor.</p>{% endif %}
+        {% if results.source == "catalog" %}{% if book.description %}<p>{{ book.description|truncatechars:220 }}</p>{% else %}<p class="muted">Bu kitap için katalog açıklaması bulunmuyor.</p>{% endif %}
+        {% elif summary %}<p><strong>Neden uygun:</strong> {{ summary }}</p>{% else %}<p class="muted">Bu kitap için katalog açıklaması bulunmuyor.</p>{% endif %}
         <p class="stock in-stock">{{ book.available_copy_count }} müsait kopya</p>
         <a href="{% url 'books:detail' book.pk %}">Kitabı incele →</a>
     </div></article>{% empty %}<div class="empty-state"><h2>Eşleşen öneri bulunamadı</h2><p>Daha kısa bir konu yazabilir veya farklı bir kategori seçebilirsin.</p></div>{% endfor %}</div>
