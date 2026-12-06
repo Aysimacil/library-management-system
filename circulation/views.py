@@ -19,6 +19,8 @@ from .services import borrow_book, check_account, pay_fine, renew_loan, return_b
 @permission_required("circulation.view_loan", raise_exception=True)
 def desk(request):
     q = request.GET.get("q", "").strip()
+    # Not request.GET.copy in templates: that resolves to QueryDict.copy().
+    copy_code = request.GET.get("copy", "").strip()
     all_active = Loan.objects.filter(returned_at=None)
     overview = {
         "active": all_active.count(),
@@ -39,8 +41,8 @@ def desk(request):
     if q:
         fines = fines.filter(Q(loan__member__username__icontains=q) | Q(loan__copy__inventory_code__icontains=q))
     selected_copy = BookCopy.objects.select_related("book").filter(
-        inventory_code=request.GET.get("copy", ""),
-    ).first()
+        inventory_code=copy_code,
+    ).first() if copy_code else None
     selected_loan = (
         Loan.objects.select_related("member")
         .filter(copy=selected_copy, returned_at__isnull=True)
@@ -49,7 +51,7 @@ def desk(request):
         else None
     )
     return render(request, "circulation/desk.html", {
-        "form": IssueForm(initial={"inventory_code": request.GET.get("copy", ""), "username": request.GET.get("member", "")}),
+        "copy_code": copy_code, "form": IssueForm(initial={"inventory_code": copy_code, "username": request.GET.get("member", "")}),
         "loans": active[:100], "copies": copies[:25] if q else [], "members": members[:25] if q else [],
         "fines": fines[:100] if request.user.has_perm("circulation.view_fine") else [],
         "pending": CheckoutRequest.objects.filter(status="PENDING").select_related("member", "book").order_by("created_at")[:100],

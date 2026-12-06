@@ -65,6 +65,23 @@ class DeskTests(TestCase):
         self.assertIsNotNone(fine.paid_at)
         self.assertEqual(fine.paid_by_id, self.staff.pk)
 
+    def test_quick_copy_field_reads_the_copy_parameter(self):
+        # `request.GET.copy` resolved to QueryDict.copy() in the template.
+        self.client.force_login(self.staff)
+        desk = reverse("circulation:desk")
+        page = self.client.get(desk)
+        self.assertNotContains(page, "QueryDict")
+        self.assertContains(page, '<input type="text" name="copy" value="" placeholder="Örn: KITAP-001">', html=True)
+        page = self.client.get(desk, {"q": self.user.username})
+        self.assertNotContains(page, "QueryDict")
+        self.assertNotContains(page, "demirbaş koduna ait kopya bulunamadı")
+        self.assertContains(page, f"?member={self.user.username}&amp;copy=&amp;q={self.user.username}")
+        page = self.client.get(desk, {"copy": self.copy.inventory_code})
+        self.assertContains(page, f'value="{self.copy.inventory_code}"')
+        self.assertEqual(page.context["selected_copy"], self.copy)
+        page = self.client.get(desk, {"copy": "YOK-999"})
+        self.assertContains(page, '"YOK-999" demirbaş koduna ait kopya bulunamadı')
+
     def test_cannot_request_already_borrowed_title_until_returned(self):
         BookCopy.objects.create(book=self.book, inventory_code="TEST-2")
         loan = borrow_book(member_id=self.user.pk, copy_id=self.copy.pk)
