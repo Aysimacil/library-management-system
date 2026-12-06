@@ -9,10 +9,17 @@ from django.utils import timezone
 
 from books.models import Book, BookCopy
 from .models import UsageWindow
-from .services import RecommendationUnavailable, recommend, reserve_call
+from .services import CATALOG, AI, RecommendationUnavailable, ai_recommend, candidate_books, recommend, reserve_call
 
 
-@override_settings(LLM_PROVIDER="gemini", LLM_MODEL="test-model", LLM_API_KEY="unit-test-only")
+TEST_KEY = "unit-test-only-key-0123456789"
+
+
+def gemini_reply(rows, finish="STOP"):
+    return json.dumps({"candidates": [{"finishReason": finish, "content": {"parts": [{"text": json.dumps(rows)}]}}]}).encode()
+
+
+@override_settings(LLM_PROVIDER="gemini", LLM_MODEL="test-model", LLM_API_KEY=TEST_KEY)
 class RecommendationTests(TestCase):
     def setUp(self):
         self.user = get_user_model().objects.create_user("private_reader")
@@ -31,11 +38,15 @@ class RecommendationTests(TestCase):
         self.client.force_login(self.user)
         page = self.client.post(reverse("recommendations:index"), {"query": "astronomi gizli-tercih"})
         self.assertContains(page, "Gökyüzü")
+        self.assertContains(page, "Yapay zekâ önerisi")
         self.assertNotContains(page, "uydurma")
         connection.assert_called_once_with("generativelanguage.googleapis.com", timeout=10)
         sent = connection.return_value.request.call_args.args[2]
         self.assertNotIn(self.user.username, sent)
         self.assertNotIn("gizli-tercih", sent)
+        config = json.loads(sent)["generationConfig"]
+        self.assertEqual(config["responseSchema"]["items"]["required"], ["id", "summary"])
+        self.assertEqual(config["responseSchema"]["maxItems"], 3)
 
     @patch("recommendations.services.fetch_suggestions")
     def test_contact_and_length_rejected_before_external_call(self, provider):
@@ -44,22 +55,84 @@ class RecommendationTests(TestCase):
                 recommend(self.user, term)
         provider.assert_not_called()
 
-    @override_settings(LLM_API_KEY="")
-    def test_missing_key_degrades_without_breaking_catalog(self):
+    @patch("recommendations.services.http.client.HTTPSConnection")
+    def test_missing_or_malformed_key_falls_back_without_request(self, conn):
         self.client.force_login(self.user)
-        self.assertContains(self.client.post(reverse("recommendations:index"), {"query": "astronomi"}), "yapılandırılmamış")
+        for key in ("", "\x16", "short-key"):
+            with self.subTest(key=key), override_settings(LLM_API_KEY=key):
+                page = self.client.post(reverse("recommendations:index"), {"query": "astronomi"})
+                self.assertContains(page, "Gökyüzü")
+                self.assertContains(page, "Katalog eşleşmesi")
+                self.assertContains(page, "yapılandırılmamış")
+                self.assertNotContains(page, '<span class="tag">Yapay zekâ önerisi</span>', html=False)
+        conn.assert_not_called()
+        self.assertFalse(UsageWindow.objects.exists())
         self.assertEqual(self.client.get(reverse("books:list")).status_code, 200)
 
     @patch("recommendations.services.http.client.HTTPSConnection")
-    def test_timeout_and_bad_payload_do_not_leak_provider_details(self, conn):
-        with self.assertRaises(RecommendationUnavailable):
-            conn.return_value.request.side_effect = TimeoutError("secret")
-            recommend(self.user, "astronomi")
-        conn.return_value.request.side_effect = None
+    def test_each_provider_failure_has_its_own_reason_and_falls_back(self, conn):
         response = conn.return_value.getresponse.return_value
-        response.status, response.read.return_value = 200, b"{}"
-        with self.assertRaises(RecommendationUnavailable):
-            recommend(self.user, "astronomi")
+        cases = [
+            ("timeout", None, None, TimeoutError(TEST_KEY)),
+            ("unavailable", None, None, ConnectionResetError(TEST_KEY)),
+            ("key", 400, {"error": {"status": "INVALID_ARGUMENT", "details": [{"reason": "API_KEY_INVALID"}]}}, None),
+            ("key", 403, {"error": {"status": "PERMISSION_DENIED"}}, None),
+            ("quota", 429, {"error": {"status": "RESOURCE_EXHAUSTED"}}, None),
+            ("config", 404, {"error": {"status": "NOT_FOUND"}}, None),
+            ("unavailable", 503, {"error": {"status": "UNAVAILABLE"}}, None),
+            ("bad_response", 200, {}, None),
+            ("bad_response", 200, b"not json", None),
+        ]
+        for reason, status, body, error in cases:
+            with self.subTest(reason=reason, status=status):
+                UsageWindow.objects.all().delete()
+                conn.return_value.request.side_effect = error
+                response.status = status
+                response.read.return_value = body if isinstance(body, bytes) else json.dumps(body).encode()
+                with self.assertRaises(RecommendationUnavailable) as raised:
+                    ai_recommend(self.user, "astronomi")
+                self.assertEqual(raised.exception.reason, reason)
+                self.assertNotIn(TEST_KEY, str(raised.exception))
+                with self.assertLogs("library.recommendations", "WARNING") as logs:
+                    result = recommend(self.user, "astronomi")
+                self.assertEqual((result.source, result.reason), (CATALOG, reason))
+                self.assertEqual([book for book, _ in result.items], [self.book])
+                self.assertIn("katalog aramasıyla", result.notice)
+                self.assertEqual(logs.records[0].reason, reason)
+                self.assertNotIn(TEST_KEY, "".join(logs.output))
+
+    @patch("recommendations.services.http.client.HTTPSConnection")
+    def test_cut_or_unusable_answers_are_bad_responses(self, conn):
+        response = conn.return_value.getresponse.return_value
+        response.status = 200
+        for body in (gemini_reply([{"id": self.book.pk, "summary": "Ya"}], finish="MAX_TOKENS"),
+                     gemini_reply([{"id": 999999, "summary": "uydurma"}]),
+                     gemini_reply({"id": self.book.pk})):
+            with self.subTest(body=body[:60]):
+                UsageWindow.objects.all().delete()
+                response.read.return_value = body
+                result = recommend(self.user, "astronomi")
+                self.assertEqual((result.source, result.reason), (CATALOG, "bad_response"))
+
+    @patch("recommendations.services.fetch_suggestions")
+    def test_local_quota_falls_back_to_catalog(self, provider):
+        UsageWindow.objects.create(scope="all", window=timezone.localdate().isoformat(), used=100)
+        result = recommend(self.user, "astronomi")
+        self.assertEqual((result.source, result.reason), (CATALOG, "local_quota"))
+        provider.assert_not_called()
+
+    @patch("recommendations.services.fetch_suggestions")
+    def test_fallback_keeps_local_ranking_and_shows_at_most_three(self, provider):
+        provider.side_effect = RecommendationUnavailable("timeout")
+        for i in range(4):
+            Book.objects.create(title=f"Astronomi {i}")
+        result = recommend(self.user, "astronomi")
+        self.assertEqual([b.title for b, _ in result.items], ["Astronomi 0", "Astronomi 1", "Astronomi 2"])
+        self.client.force_login(self.user)
+        page = self.client.post(reverse("recommendations:index"), {"query": "astronomi"})
+        self.assertContains(page, "Katalog eşleşmesi")
+        self.assertContains(page, "zamanında yanıt vermedi")
+        self.assertNotContains(page, "Neden uygun")
 
     def test_minute_day_and_global_quota(self):
         for _ in range(5):
@@ -86,7 +159,8 @@ class RecommendationTests(TestCase):
         provider.return_value = [{"id": self.book.pk, "summary": "Yıldızları tanımak için uygun."}]
         results = recommend(self.user, "Bana ASTRONOMİ hakkında bir kitap öner gizliözelbilgi",
                             category=topic, available_only=True, reading_level="introductory")
-        self.assertEqual(results[0][0].pk, self.book.pk)
+        self.assertEqual(results.source, AI)
+        self.assertEqual(results.items[0][0].pk, self.book.pk)
         preferences = provider.call_args.kwargs["preferences"]
         self.assertEqual(preferences["reading_level"], "introductory")
         self.assertIn("Astronomi", preferences["catalog_topics"])
@@ -96,7 +170,6 @@ class RecommendationTests(TestCase):
 
     def test_ranking_exclusions_and_stock_happen_before_provider(self):
         from books.models import Category
-        from .services import candidate_books
         target = Book.objects.create(title="Astronomi rehberi")
         excluded = Category.objects.create(name="Ders kitabı")
         target.categories.add(excluded)
@@ -107,9 +180,19 @@ class RecommendationTests(TestCase):
 
     @patch("recommendations.services.fetch_suggestions")
     def test_unknown_query_and_invalid_filter_do_not_spend_quota(self, provider):
-        self.assertEqual(recommend(self.user, "olmayanbirbaşlık"), [])
+        self.assertEqual(recommend(self.user, "olmayanbirbaşlık").items, [])
         self.assertFalse(UsageWindow.objects.exists())
         provider.assert_not_called()
         self.client.force_login(self.user)
         page = self.client.post(reverse("recommendations:index"), {"query": "astronomi", "category": "999999"})
         self.assertTrue(page.context["form"].errors)
+
+    def test_included_category_does_not_hide_other_categories_from_scoring(self):
+        # #15/#20: one book in two categories, filtered by one, searched by the other.
+        from books.models import Category
+        science, city = Category.objects.create(name="Bilim"), Category.objects.create(name="Şehir Kültürü")
+        book = Book.objects.create(title="İzmir Öyküleri")
+        book.categories.add(science, city)
+        self.assertIn(book, candidate_books("bilim")[0])
+        self.assertEqual(candidate_books("bilim", category=city)[0], [book])
+        self.assertEqual(candidate_books("şehir", category=science)[0], [book])

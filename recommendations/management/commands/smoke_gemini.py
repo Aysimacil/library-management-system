@@ -3,7 +3,7 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 
-from recommendations.services import RecommendationUnavailable, recommend
+from recommendations.services import RecommendationUnavailable, ai_recommend
 
 
 class Command(BaseCommand):
@@ -27,9 +27,14 @@ class Command(BaseCommand):
         if user is None:
             raise CommandError("Active smoke-test account not found.")
         try:
-            results = recommend(user, options["query"])
-        except (RecommendationUnavailable, ValidationError):
-            raise CommandError("Live check failed. Review provider configuration, input and quotas.") from None
+            # Provider-only path: a local catalog fallback must never count as a live result.
+            results = ai_recommend(user, options["query"])
+        except ValidationError:
+            raise CommandError("Live check failed: invalid query.") from None
+        except RecommendationUnavailable as exc:
+            raise CommandError(f"Live check failed (reason: {exc.reason}). Review provider configuration, input and quotas.") from None
         if not results:
             raise CommandError("No valid catalog recommendation was accepted. Live check is not verified.")
         self.stdout.write(f"LIVE VERIFIED: {len(results)} accepted catalog recommendation(s).")
+        for book, reason in results:
+            self.stdout.write(f"- {book}: {reason or '(açıklama yok, gerekçe gösterilmez)'}")
