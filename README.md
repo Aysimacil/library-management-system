@@ -1,13 +1,13 @@
 # Kütüphane Yönetim Sistemi
 
-Katalog, üyelik, fiziksel teslim, iade, uzatma ve gecikme cezası işlemlerini tek Django uygulamasında birleştiren ders projesi. Bu README `feature/catalog-management-ui` sürümünü anlatır.
+Katalog, üyelik, fiziksel teslim, iade, uzatma, gecikme cezası ve Gemini destekli kitap önerisini tek Django uygulamasında birleştiren ders projesi (CEN317). Bu README `main` dalını anlatır.
 
 ## Yerel kurulum
 
-Python 3.12, Django 6.1.2 ve Django Templates kullanılır. Varsayılan yerel veritabanı SQLite'tır. Eşzamanlı personel işlemleri için PostgreSQL kullanın.
+Python 3.12 (CI sürümü), Django 6.1.2 ve Django Templates kullanılır. Windows'ta Python 3.14 ile de temiz kurulum denenmiştir. Varsayılan yerel veritabanı SQLite'tır. Eşzamanlı personel işlemleri için PostgreSQL kullanın.
 
 ```bash
-git clone --branch feature/catalog-management-ui https://github.com/Aysimacil/library-management-system.git
+git clone https://github.com/Aysimacil/library-management-system.git
 cd library-management-system
 python3.12 -m venv .venv
 source .venv/bin/activate
@@ -18,7 +18,7 @@ python manage.py seed_library_demo
 python manage.py runserver
 ```
 
-Windows PowerShell'de sanal ortamı `.\.venv\Scripts\Activate.ps1` ile etkinleştirin. Ana sayfa `http://127.0.0.1:8000/` adresindedir. Demo komutu iki hesaba kullanılabilir parola atamaz. Giriş yapmak için yerel terminalde `python manage.py changepassword demo_okur` veya `python manage.py changepassword demo_gorevli` çalıştırın. Yönetici hesabı için `python manage.py createsuperuser` kullanın.
+Windows PowerShell'de sanal ortamı `py -m venv .venv` ile oluşturup `.\.venv\Scripts\Activate.ps1` ile etkinleştirin; CI ile aynı koşul için `$env:PYTHONUTF8 = "1"` verin. Ana sayfa `http://127.0.0.1:8000/` adresindedir. Demo komutu iki hesaba kullanılabilir parola atamaz. Giriş yapmak için yerel terminalde `python manage.py changepassword demo_okur` veya `python manage.py changepassword demo_gorevli` çalıştırın. Yönetici hesabı için `python manage.py createsuperuser` kullanın.
 
 ## Kullanım
 
@@ -45,9 +45,19 @@ Windows PowerShell'de sanal ortamı `.\.venv\Scripts\Activate.ps1` ile etkinleş
 
 ## Gemini önerileri
 
-Oturum açılmış `/oneriler/` ekranında konu, tür veya yazarla yerel katalogdan en çok 10 aday seçilir. Gemini'ye yalnızca aday katalog verileri gider. Okuyucunun serbest metni, hesabı, ödünç geçmişi ve borcu gönderilmez. Dönen kimlikler sunucuda doğrulanır; en çok üç kitabın güncel başlığı ve müsaitliği veritabanından okunur.
+Oturum açılmış `/oneriler/` ekranında konu, tür veya yazarla yerel katalogdan en çok 10 aday seçilir. Gemini bu adaylardan en çok üçünü seçer ve her biri için "neden uygun" gerekçesi yazar. Yanıt biçimi şemayla (`responseSchema`) zorlanır; dönen kimlikler sunucuda doğrulanır ve kitaplar yerel puanlama sırasıyla gösterilir. Gemini'ye yalnız aday katalog verileri ve okurun seçimleri gider. Serbest metin, hesap, ödünç geçmişi ve borç gönderilmez. Açıklaması olmayan kitap için gerekçe gösterilmez.
 
-`LLM_PROVIDER=gemini`, kullanılabilir bir `LLM_MODEL` ve sunucu tarafında `LLM_API_KEY` gerekir. Önerilen model adı şablonda verilmiştir; erişim sağlayıcı hesabında doğrulanmalıdır. Girdi sınırı 500 karakter, ağ zaman aşımı 10 saniye, üye kotası dakika/gün başına 5/20, uygulama kotası günde 100 çağrıdır. Anahtar olmadan katalog ve dolaşım kullanılabilir. Bu sürümde sağlayıcı çağrısı taklit yanıtlarla test edilmiştir; gerçek model kalitesi, hesap kotası ve canlı API teslimi doğrulanmamıştır.
+`LLM_PROVIDER=gemini`, kullanılabilir bir `LLM_MODEL` (varsayılan `gemini-3.5-flash-lite`) ve sunucu tarafında `LLM_API_KEY` gerekir. Anahtarı hiçbir dosyaya, issue'ya veya sohbete yazmayın; yalnız süreç ortamında verin. PowerShell'de anahtarı panoya kopyalayıp `$env:LLM_API_KEY = (Get-Clipboard -Raw).Trim()` çalıştırabilirsiniz. Girdi sınırı 500 karakter, ağ zaman aşımı 10 saniye, üye kotası dakika/gün başına 5/20, uygulama kotası günde 100 çağrıdır.
+
+Gemini kullanılamazsa ekran boş kalmaz. Yerel puanlamanın ilk üç kitabı **"Katalog eşleşmesi"** etiketiyle ve nedenini açıklayan bir notla gösterilir. Bu durumlar yapılandırma eksikliği, bozuk anahtar, sağlayıcı reddi veya kotası, bizim kotamız, zaman aşımı ve bozuk yanıttır. Bu sonuçlar yapay zekâ önerisi gibi sunulmaz. Loga yalnız hata türü (`recommendation_fallback`, `reason`) yazılır; anahtar ve sağlayıcı yanıtı yazılmaz.
+
+```bash
+python manage.py seed_llm_catalog                    # 24 uydurma demo kitap (yalnız geliştirme)
+python manage.py smoke_gemini --live --user-id <id>  # tek canlı çağrı; yerel yedeğe düşmez
+python manage.py evaluate_recommendations --live --user-id <id> --output <dosya.json>
+```
+
+Canlı değerlendirme 10 Türkçe sorgu ve bir kontrol sorgusuyla yapıldı; başarısız sonuçlar dahil: [Gemini öneri kalitesi değerlendirmesi](docs/llm-evaluation.md).
 
 ## Kontroller ve ekip çalışması
 
@@ -57,13 +67,17 @@ python manage.py makemigrations --check --dry-run
 python manage.py test
 ```
 
-SQLite ve PostgreSQL test işleri [CI workflow'unda](.github/workflows/tests.yml) tanımlıdır. Satır kilidi ve yarış testlerini PostgreSQL'de çalıştırın. Katalog PR #3 ve güvenli ortam dalı ayrı kalır; bu dal iki çalışmayı birlikte denemek içindir. Ana dala geçiş ekip onayına bağlıdır.
+[CI workflow'u](.github/workflows/tests.yml) Linux SQLite, PostgreSQL, Windows SQLite ve Nginx yapılandırma işlerini çalıştırır. Satır kilidi ve yarış testleri yalnız PostgreSQL'de koşar; SQLite'ta atlanır. `main` dalı korumalıdır; değişiklikler PR ile girer. Uçtan uca dolaşım akışları (kayıt → talep → teslim → uzatma → iade ve gecikme → ceza → ödeme) `circulation/test_e2e.py` içindedir.
 
 - [Modüller ve veri sahipliği](docs/architecture.md)
 - [Şema ve ER diyagramı](docs/er-diagram.md)
 - [Geliştirme, test ve migration notları](docs/development.md)
 - [Katalog veri modeli](docs/catalog-data-model.md)
 - [Orijinal ders kapsamı ve yol haritası](docs/project-brief.md)
+- [Katalog–dolaşım entegrasyonu](docs/catalog-circulation-integration.md)
+- [Final entegrasyon test planı](docs/final-integration-test-plan.md) ve [sonuçları](docs/final-integration-test-results.md)
+- [Yedekten geri yükleme provası](docs/backup-restore-rehearsal.md)
+- [Gemini öneri kalitesi değerlendirmesi](docs/llm-evaluation.md)
 
 Rezervasyon kuyruğu, gerçek para tahsilatı, otomatik e-posta bildirimi ve canlı dağıtım bu sürümün dışındadır.
 
@@ -85,10 +99,10 @@ Kapak yazma ve eski dosya temizliği commit sonrasında kalıcı kuyrukla yürü
 Paylaşılan kapaklar korunur; başarısız dosya işlemleri yeniden denenebilir.
 
 Öneri ekranında kategori, hariç tutulan kategori, müsaitlik ve okuma düzeyi seçilebilir.
-Yerel puanlama başlık, yazar, kategori ve açıklama eşleşmelerini sıralar. Sağlayıcıya
-yalnız katalogda bulunan kavramlar, seçimler ve adayların eşleşme puanı gider;
-serbest girdi ve hesap bilgileri paylaşılmaz. Taklit API testleri canlı Gemini
-bağlantısını doğrulamaz. Anahtar ve model erişimi hedef hesapta ayrıca denenmelidir.
+Yerel puanlama başlık, yazar, kategori ve açıklama eşleşmelerini sıralar. Dahil edilen
+kategori adayları daraltır ama kitabın diğer kategorileri puanlamada kullanılmaya devam eder.
+Sağlayıcıya yalnız katalogda bulunan kavramlar ve seçimler gider; serbest girdi ve hesap
+bilgileri paylaşılmaz.
 
 ## Üretime hazırlık
 
@@ -105,9 +119,9 @@ python manage.py restore_library_backup --archive /srv/backups/library.zip --tar
 python manage.py smoke_gemini
 ```
 
-Son komut anahtar veya --live izni olmadan SKIPPED döndürür. Sağlık rotaları
+Son komut anahtar veya --live izni olmadan SKIPPED döndürür; hata olursa yalnız hata türünü yazar. Sağlık rotaları
 `/health/live/` ve `/health/ready/` şeklindedir. Canlı sunucu, HTTPS sertifikası,
-SMTP ve gerçek Gemini teslimi kendi hedef ortamlarında ayrıca doğrulanmalıdır.
+SMTP ve Gemini erişimi kendi hedef ortamlarında ayrıca doğrulanmalıdır.
 
 ## Uygulama içi Katalog Yönetimi
 
@@ -126,7 +140,6 @@ belirleyin. Giriş `/hesap/giris/`, yeni kitap `/katalog-yonetimi/yeni/` adresin
 
 ## Admin görsel teması
 
-`feature/admin-theme-consistency` dalında Django Admin, mevcut kütüphane
-arayüzünün krem/yeşil paletiyle uyumludur. Giriş, listeler, formlar ve kullanıcı/grup
+Django Admin, kütüphane arayüzünün krem/yeşil paletiyle uyumludur. Giriş, listeler, formlar ve kullanıcı/grup
 yönetimi ortak açık temayı kullanır; izin ve iş kuralları değişmez.
 [Temanın kapsamı, doğrulaması ve yerel açılış](docs/admin-theme.md).

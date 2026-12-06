@@ -169,7 +169,7 @@
           <tr>
             <td><a href="{% url 'books:detail' loan.copy.book_id %}">{{ loan.copy.book.title }}</a> — <strong>{{ loan.copy.inventory_code }}</strong></td>
             <td>{{ loan.member.username }}</td>
-            <td>{{ loan.due_date }} {% if loan.due_date < today %}<span class="tag overdue">(Gecikmiş)</span>{% endif %}</td>
+            <td>{{ loan.due_date }} {% if loan.due_date < today %}<span class="tag overdue">Gecikmiş</span>{% endif %}</td>
             <td>
               <div class="actions">
                 {% if perms.circulation.return_loan %}
