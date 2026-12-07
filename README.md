@@ -78,6 +78,7 @@ python manage.py test
 - [Final entegrasyon test planı](docs/final-integration-test-plan.md) ve [sonuçları](docs/final-integration-test-results.md)
 - [Yedekten geri yükleme provası](docs/backup-restore-rehearsal.md)
 - [Gemini öneri kalitesi değerlendirmesi](docs/llm-evaluation.md)
+- Final raporu katkı bölümleri: [Üye 1](docs/member1-final-section.md), [Üye 2](docs/member2-final-evidence.md)
 
 Rezervasyon kuyruğu, gerçek para tahsilatı, otomatik e-posta bildirimi ve canlı dağıtım bu sürümün dışındadır.
 
