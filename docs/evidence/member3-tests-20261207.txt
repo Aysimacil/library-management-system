@@ -1,0 +1,128 @@
+Found 37 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: accounts, messages, staticfiles
+  Apply all migrations: admin, auth, books, circulation, contenttypes, recommendations, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying books.0001_initial... OK
+  Applying circulation.0001_initial... OK
+  Applying books.0002_copy_history_guard... OK
+  Applying books.0003_book_cover... OK
+  Applying books.0004_medialock_coveroperation... OK
+  Applying books.0005_coveroperation_cover_operation_content_matches_kind... OK
+  Applying books.0006_catalog_identity_policy... OK
+  Applying circulation.0002_checkoutrequest... OK
+  Applying recommendations.0001_initial... OK
+  Applying sessions.0001_initial... OK
+System check identified no issues (0 silenced).
+Kütüphane rolleri hazır.
+Demo kataloğu hazır.
+Kütüphane rolleri hazır.
+Demo kataloğu hazır.
+Demo hazır. Demo hesabına yerel parola vermek için changepassword kullanın.
+Kütüphane rolleri hazır.
+Demo kataloğu hazır.
+Demo hazır. Demo hesabına yerel parola vermek için changepassword kullanın.
+Kütüphane rolleri hazır.
+Kütüphane rolleri hazır.
+Kütüphane rolleri hazır.
+Kütüphane rolleri hazır.
+Kütüphane rolleri hazır.
+Kütüphane rolleri hazır.
+Kütüphane rolleri hazır.
+Kütüphane rolleri hazır.
+Kütüphane rolleri hazır.
+Kütüphane rolleri hazır.
+Kütüphane rolleri hazır.
+
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+
+test_admin_only_and_empty_database (accounts.test_statistics.StatisticsTests.test_admin_only_and_empty_database) ... {"time": "2026-12-07 19:45:20,702", "level": "WARNING", "logger": "django.request", "event": "application_log", "exception_type": "PermissionDenied", "frames": [{"file": "exception.py", "line": 56, "function": "inner"}, {"file": "base.py", "line": 199, "function": "_get_response"}, {"file": "decorators.py", "line": 60, "function": "_view_wrapper"}, {"file": "views.py", "line": 48, "function": "dashboard"}], "status": 403, "route": "hesap/yonetim/"}
+ok
+test_counts_periods_and_stock_are_database_derived (accounts.test_statistics.StatisticsTests.test_counts_periods_and_stock_are_database_derived) ... ok
+test_demo_is_repeatable_and_does_not_grant_access_to_existing_user (accounts.tests.AccountsTests.test_demo_is_repeatable_and_does_not_grant_access_to_existing_user) ... ok
+test_invalid_password_rejected (accounts.tests.AccountsTests.test_invalid_password_rejected) ... ok
+test_profile_and_renewal_are_scoped_to_self (accounts.tests.AccountsTests.test_profile_and_renewal_are_scoped_to_self) ... {"time": "2026-12-07 19:45:20,871", "level": "WARNING", "logger": "django.request", "event": "application_log", "status": 404, "route": "islemler/kendi-oduncumu-uzat/<int:pk>/"}
+{"time": "2026-12-07 19:45:20,874", "level": "WARNING", "logger": "django.request", "event": "application_log", "exception_type": "PermissionDenied", "frames": [{"file": "exception.py", "line": 56, "function": "inner"}, {"file": "base.py", "line": 199, "function": "_get_response"}, {"file": "decorators.py", "line": 60, "function": "_view_wrapper"}, {"file": "decorators.py", "line": 57, "function": "_view_wrapper"}, {"file": "decorators.py", "line": 130, "function": "check_perms"}], "status": 403, "route": "islemler/"}
+{"time": "2026-12-07 19:45:20,878", "level": "WARNING", "logger": "django.request", "event": "application_log", "exception_type": "PermissionDenied", "frames": [{"file": "exception.py", "line": 56, "function": "inner"}, {"file": "base.py", "line": 199, "function": "_get_response"}, {"file": "decorators.py", "line": 60, "function": "_view_wrapper"}, {"file": "decorators.py", "line": 57, "function": "_view_wrapper"}, {"file": "decorators.py", "line": 130, "function": "check_perms"}], "status": 403, "route": "islemler/iade/<int:pk>/"}
+ok
+test_public_signup_creates_only_member_even_with_tampered_role (accounts.tests.AccountsTests.test_public_signup_creates_only_member_even_with_tampered_role) ... {"time": "2026-12-07 19:45:22,559", "level": "WARNING", "logger": "django.request", "event": "application_log", "status": 405, "route": "hesap/cikis/"}
+ok
+test_role_permissions_and_admin_stats (accounts.tests.AccountsTests.test_role_permissions_and_admin_stats) ... ok
+test_copy_write_failure_rolls_back_loan_request_and_stock (circulation.test_catalog_integration.CatalogCirculationTests.test_copy_write_failure_rolls_back_loan_request_and_stock) ... {"time": "2026-12-07 19:45:24,336", "level": "ERROR", "logger": "django.request", "event": "application_log", "exception_type": "RuntimeError", "frames": [{"file": "exception.py", "line": 56, "function": "inner"}, {"file": "base.py", "line": 199, "function": "_get_response"}, {"file": "decorators.py", "line": 60, "function": "_view_wrapper"}, {"file": "decorators.py", "line": 60, "function": "_view_wrapper"}, {"file": "http.py", "line": 63, "function": "inner"}, {"file": "views.py", "line": 69, "function": "issue"}, {"file": "contextlib.py", "line": 85, "function": "inner"}, {"file": "services.py", "line": 54, "function": "borrow_book"}, {"file": "mock.py", "line": 1167, "function": "__call__"}, {"file": "mock.py", "line": 1171, "function": "_mock_call"}, {"file": "mock.py", "line": 1226, "function": "_execute_mock_call"}], "status": 500, "route": "islemler/teslim/"}
+ok
+test_repeated_old_return_does_not_change_new_loan_or_stock (circulation.test_catalog_integration.CatalogCirculationTests.test_repeated_old_return_does_not_change_new_loan_or_stock) ... ok
+test_shelf_edit_and_unavailable_selection_do_not_override_active_loan (circulation.test_catalog_integration.CatalogCirculationTests.test_shelf_edit_and_unavailable_selection_do_not_override_active_loan) ... {"time": "2026-12-07 19:45:24,728", "level": "WARNING", "logger": "django.request", "event": "application_log", "status": 400, "route": "islemler/teslim/"}
+ok
+test_three_copy_request_issue_profile_return_history_and_stock (circulation.test_catalog_integration.CatalogCirculationTests.test_three_copy_request_issue_profile_return_history_and_stock) ... ok
+test_overdue_fine_blocks_member_until_payment (circulation.test_e2e.CirculationJourneyTests.test_overdue_fine_blocks_member_until_payment) ... ok
+test_signup_request_issue_renew_return (circulation.test_e2e.CirculationJourneyTests.test_signup_request_issue_renew_return) ... ok
+test_calendar_istanbul_midnight_and_renewal (circulation.test_services.LoanTests.test_calendar_istanbul_midnight_and_renewal) ... ok
+test_existing_loan_preserves_tariff_if_policy_changes (circulation.test_services.LoanTests.test_existing_loan_preserves_tariff_if_policy_changes) ... ok
+test_fine_boundaries_total_cap_renewal_blocks_and_repeated_payment (circulation.test_services.LoanTests.test_fine_boundaries_total_cap_renewal_blocks_and_repeated_payment) ... ok
+test_history_protected_after_return (circulation.test_services.LoanTests.test_history_protected_after_return) ... ok
+test_inactive_or_non_member_cannot_borrow (circulation.test_services.LoanTests.test_inactive_or_non_member_cannot_borrow) ... ok
+test_limit_and_missing_copy (circulation.test_services.LoanTests.test_limit_and_missing_copy) ... ok
+test_rollback_if_copy_write_fails (circulation.test_services.LoanTests.test_rollback_if_copy_write_fails) ... ok
+test_stock_and_repeated_return (circulation.test_services.LoanTests.test_stock_and_repeated_return) ... ok
+test_unauthorized_user_cannot_pay_fine_and_returned_loan_cannot_renew (circulation.test_services.LoanTests.test_unauthorized_user_cannot_pay_fine_and_returned_loan_cannot_renew) ... ok
+test_cannot_request_already_borrowed_title_until_returned (circulation.test_views.DeskTests.test_cannot_request_already_borrowed_title_until_returned) ... ok
+test_cross_member_cancel_and_renew_rejected (circulation.test_views.DeskTests.test_cross_member_cancel_and_renew_rejected) ... {"time": "2026-12-07 19:45:34,777", "level": "WARNING", "logger": "django.request", "event": "application_log", "status": 404, "route": "islemler/talep-iptal/<int:pk>/"}
+{"time": "2026-12-07 19:45:34,780", "level": "WARNING", "logger": "django.request", "event": "application_log", "status": 404, "route": "islemler/kendi-oduncumu-uzat/<int:pk>/"}
+ok
+test_csrf_and_invalid_metadata (circulation.test_views.DeskTests.test_csrf_and_invalid_metadata) ... {"time": "2026-12-07 19:45:34,806", "level": "WARNING", "logger": "django.security.csrf", "event": "application_log", "status": 403, "route": "islemler/teslim/"}
+{"time": "2026-12-07 19:45:34,842", "level": "WARNING", "logger": "django.security.csrf", "event": "application_log", "status": 403, "route": "islemler/iade/<int:pk>/"}
+{"time": "2026-12-07 19:45:34,844", "level": "WARNING", "logger": "django.security.csrf", "event": "application_log", "status": 403, "route": "islemler/uzat/<int:pk>/"}
+{"time": "2026-12-07 19:45:34,847", "level": "WARNING", "logger": "django.security.csrf", "event": "application_log", "status": 403, "route": "islemler/odeme/<int:pk>/"}
+{"time": "2026-12-07 19:45:34,852", "level": "WARNING", "logger": "django.security.csrf", "event": "application_log", "status": 403, "route": "islemler/kendi-oduncumu-uzat/<int:pk>/"}
+{"time": "2026-12-07 19:45:34,855", "level": "WARNING", "logger": "django.security.csrf", "event": "application_log", "status": 403, "route": "islemler/talep/<int:pk>/"}
+{"time": "2026-12-07 19:45:34,857", "level": "WARNING", "logger": "django.security.csrf", "event": "application_log", "status": 403, "route": "islemler/talep-iptal/<int:pk>/"}
+{"time": "2026-12-07 19:45:34,868", "level": "WARNING", "logger": "django.request", "event": "application_log", "status": 400, "route": "islemler/teslim/"}
+ok
+test_desk_with_unpaid_fine_renders_and_records_payment (circulation.test_views.DeskTests.test_desk_with_unpaid_fine_renders_and_records_payment) ... ok
+test_profile_displays_loan_specific_tariff (circulation.test_views.DeskTests.test_profile_displays_loan_specific_tariff) ... ok
+test_quick_copy_field_reads_the_copy_parameter (circulation.test_views.DeskTests.test_quick_copy_field_reads_the_copy_parameter) ... ok
+test_request_checkout_and_return_at_staff_desk (circulation.test_views.DeskTests.test_request_checkout_and_return_at_staff_desk) ... ok
+test_write_endpoints_role_matrix_and_unchanged_state (circulation.test_views.DeskTests.test_write_endpoints_role_matrix_and_unchanged_state) ... {"time": "2026-12-07 19:45:35,079", "level": "WARNING", "logger": "django.request", "event": "application_log", "exception_type": "PermissionDenied", "frames": [{"file": "exception.py", "line": 56, "function": "inner"}, {"file": "base.py", "line": 199, "function": "_get_response"}, {"file": "decorators.py", "line": 60, "function": "_view_wrapper"}, {"file": "decorators.py", "line": 57, "function": "_view_wrapper"}, {"file": "decorators.py", "line": 130, "function": "check_perms"}], "status": 403, "route": "islemler/teslim/"}
+{"time": "2026-12-07 19:45:35,082", "level": "WARNING", "logger": "django.request", "event": "application_log", "exception_type": "PermissionDenied", "frames": [{"file": "exception.py", "line": 56, "function": "inner"}, {"file": "base.py", "line": 199, "function": "_get_response"}, {"file": "decorators.py", "line": 60, "function": "_view_wrapper"}, {"file": "decorators.py", "line": 57, "function": "_view_wrapper"}, {"file": "decorators.py", "line": 130, "function": "check_perms"}], "status": 403, "route": "islemler/iade/<int:pk>/"}
+{"time": "2026-12-07 19:45:35,086", "level": "WARNING", "logger": "django.request", "event": "application_log", "exception_type": "PermissionDenied", "frames": [{"file": "exception.py", "line": 56, "function": "inner"}, {"file": "base.py", "line": 199, "function": "_get_response"}, {"file": "decorators.py", "line": 60, "function": "_view_wrapper"}, {"file": "decorators.py", "line": 57, "function": "_view_wrapper"}, {"file": "decorators.py", "line": 130, "function": "check_perms"}], "status": 403, "route": "islemler/uzat/<int:pk>/"}
+{"time": "2026-12-07 19:45:35,089", "level": "WARNING", "logger": "django.request", "event": "application_log", "exception_type": "PermissionDenied", "frames": [{"file": "exception.py", "line": 56, "function": "inner"}, {"file": "base.py", "line": 199, "function": "_get_response"}, {"file": "decorators.py", "line": 60, "function": "_view_wrapper"}, {"file": "decorators.py", "line": 57, "function": "_view_wrapper"}, {"file": "decorators.py", "line": 130, "function": "check_perms"}], "status": 403, "route": "islemler/odeme/<int:pk>/"}
+{"time": "2026-12-07 19:45:35,134", "level": "WARNING", "logger": "django.request", "event": "application_log", "exception_type": "PermissionDenied", "frames": [{"file": "exception.py", "line": 56, "function": "inner"}, {"file": "base.py", "line": 199, "function": "_get_response"}, {"file": "decorators.py", "line": 60, "function": "_view_wrapper"}, {"file": "http.py", "line": 63, "function": "inner"}, {"file": "contextlib.py", "line": 85, "function": "inner"}, {"file": "views.py", "line": 129, "function": "request_book"}], "status": 403, "route": "islemler/talep/<int:pk>/"}
+{"time": "2026-12-07 19:45:35,139", "level": "WARNING", "logger": "django.request", "event": "application_log", "status": 404, "route": "islemler/kendi-oduncumu-uzat/<int:pk>/"}
+{"time": "2026-12-07 19:45:35,142", "level": "WARNING", "logger": "django.request", "event": "application_log", "status": 404, "route": "islemler/talep-iptal/<int:pk>/"}
+{"time": "2026-12-07 19:45:35,211", "level": "WARNING", "logger": "django.request", "event": "application_log", "exception_type": "PermissionDenied", "frames": [{"file": "exception.py", "line": 56, "function": "inner"}, {"file": "base.py", "line": 199, "function": "_get_response"}, {"file": "decorators.py", "line": 60, "function": "_view_wrapper"}, {"file": "http.py", "line": 63, "function": "inner"}, {"file": "contextlib.py", "line": 85, "function": "inner"}, {"file": "views.py", "line": 129, "function": "request_book"}], "status": 403, "route": "islemler/talep/<int:pk>/"}
+{"time": "2026-12-07 19:45:35,214", "level": "WARNING", "logger": "django.request", "event": "application_log", "status": 404, "route": "islemler/kendi-oduncumu-uzat/<int:pk>/"}
+{"time": "2026-12-07 19:45:35,217", "level": "WARNING", "logger": "django.request", "event": "application_log", "status": 404, "route": "islemler/talep-iptal/<int:pk>/"}
+ok
+test_http_return_and_reissue_of_same_copy_preserve_stock (circulation.test_catalog_integration.CatalogCirculationRaceTests.test_http_return_and_reissue_of_same_copy_preserve_stock) ... skipped 'Requires PostgreSQL row locks'
+test_http_shelf_update_and_issue_preserve_both_changes (circulation.test_catalog_integration.CatalogCirculationRaceTests.test_http_shelf_update_and_issue_preserve_both_changes) ... skipped 'Requires PostgreSQL row locks'
+test_two_http_issues_of_same_copy_only_one_succeeds (circulation.test_catalog_integration.CatalogCirculationRaceTests.test_two_http_issues_of_same_copy_only_one_succeeds) ... skipped 'Requires PostgreSQL row locks'
+test_double_issue (circulation.test_services.ConcurrentLoanTests.test_double_issue) ... skipped 'Requires PostgreSQL row-level locks'
+test_member_limit_across_different_books (circulation.test_services.ConcurrentLoanTests.test_member_limit_across_different_books) ... skipped 'Requires PostgreSQL row-level locks'
+test_same_member_cannot_borrow_two_copies_of_one_book (circulation.test_services.ConcurrentLoanTests.test_same_member_cannot_borrow_two_copies_of_one_book) ... skipped 'Requires PostgreSQL row-level locks'
+test_stale_admin_shelf_update_and_issue (circulation.test_services.ConcurrentLoanTests.test_stale_admin_shelf_update_and_issue) ... skipped 'Requires PostgreSQL row-level locks'
+
+----------------------------------------------------------------------
+Ran 37 tests in 14.609s
+
+OK (skipped=7)
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
