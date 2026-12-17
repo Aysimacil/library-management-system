@@ -27,6 +27,7 @@ def desk(request):
         "overdue": all_active.filter(due_date__lt=timezone.localdate()).count(),
         "pending": CheckoutRequest.objects.filter(status="PENDING").count(),
     }
+    return_requests_count = all_active.filter(return_requested_at__isnull=False).count()
     active = Loan.objects.filter(returned_at=None).select_related("member", "copy__book")
     copies = BookCopy.objects.select_related("book")
     members = get_user_model().objects.filter(groups__name=MEMBER, is_active=True)
@@ -41,7 +42,7 @@ def desk(request):
     if q:
         fines = fines.filter(Q(loan__member__username__icontains=q) | Q(loan__copy__inventory_code__icontains=q))
     selected_copy = BookCopy.objects.select_related("book").filter(
-        inventory_code=copy_code,
+        inventory_code__iexact=copy_code,
     ).first() if copy_code else None
     selected_loan = (
         Loan.objects.select_related("member")
@@ -55,7 +56,7 @@ def desk(request):
         "loans": active[:100], "copies": copies[:25] if q else [], "members": members[:25] if q else [],
         "fines": fines[:100] if request.user.has_perm("circulation.view_fine") else [],
         "pending": CheckoutRequest.objects.filter(status="PENDING").select_related("member", "book").order_by("created_at")[:100],
-        "today": timezone.localdate(), "overdue": overdue, "overview": overview, "selected_copy": selected_copy, "selected_loan": selected_loan, "default_daily_rate": DEFAULT_DAILY_FINE_RATE, "default_fine_cap": DEFAULT_FINE_CAP,
+        "today": timezone.localdate(), "overdue": overdue, "overview": overview, "return_requests_count": return_requests_count, "selected_copy": selected_copy, "selected_loan": selected_loan, "default_daily_rate": DEFAULT_DAILY_FINE_RATE, "default_fine_cap": DEFAULT_FINE_CAP,
     })
 
 
@@ -121,6 +122,24 @@ def payment(request, pk):
 
 @login_required
 @require_POST
+def request_return(request, pk):
+    loan = get_object_or_404(Loan, pk=pk, member=request.user)
+    if loan.returned_at is not None:
+        messages.error(request, "Bu kitap zaten iade edilmiş.")
+    elif loan.return_requested_at is not None:
+        messages.info(request, "Bu kitap için iade bildiriminiz zaten teslim masasına iletilmiş.")
+    else:
+        loan.return_requested_at = timezone.now()
+        loan.save(update_fields=["return_requested_at"])
+        messages.success(
+            request,
+            "İade bildiriminiz teslim masasına iletildi. Kitabı masaya teslim ettiğinizde görevli iadeyi onaylayacaktır.",
+        )
+    return redirect("accounts:profile")
+
+
+@login_required
+@require_POST
 @transaction.atomic
 def request_book(request, pk):
     book = get_object_or_404(Book, pk=pk)
@@ -131,8 +150,19 @@ def request_book(request, pk):
         check_account(member.pk, timezone.localdate())
         if member.loans.filter(copy__book=book, returned_at=None).exists():
             raise ValidationError("Bu kitap şu anda ödünç listenizde bulunuyor.")
-        if not book.available_copy_count or member.loans.filter(returned_at=None).count() >= MAX_ACTIVE_LOANS:
+        already_requested = CheckoutRequest.objects.filter(
+            member=member, book=book, status=CheckoutRequest.Status.PENDING,
+        ).exists()
+        active_count = member.loans.filter(returned_at=None).count()
+        pending_count = CheckoutRequest.objects.filter(
+            member=member, status=CheckoutRequest.Status.PENDING,
+        ).count()
+        if not book.available_copy_count or active_count >= MAX_ACTIVE_LOANS:
             raise ValidationError("Müsait kopya veya aktif ödünç hakkı bulunmuyor.")
+        if not already_requested and (active_count + pending_count) >= MAX_ACTIVE_LOANS:
+            raise ValidationError(
+                f"Aktif ödünç ve bekleyen talep toplamınız en fazla {MAX_ACTIVE_LOANS} olabilir."
+            )
     except ValidationError as exc:
         messages.error(request, " ".join(exc.messages))
     else:

@@ -83,10 +83,30 @@ class BookDetail(DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         user = self.request.user
-        context["can_request"] = user.is_authenticated and user.groups.filter(name="Üye").exists()
+        is_member = user.is_authenticated and user.groups.filter(name="Üye").exists()
+        context["can_request"] = is_member
+        if is_member:
+            from django.utils import timezone
+            from circulation.models import CheckoutRequest, Fine, Loan, MAX_ACTIVE_LOANS
+            today = timezone.localdate()
+            active_loans = Loan.objects.filter(member=user, returned_at__isnull=True)
+            pending_requests = CheckoutRequest.objects.filter(member=user, status=CheckoutRequest.Status.PENDING)
+            context["has_active_loan"] = active_loans.filter(copy__book=self.object).exists()
+            context["has_pending_request"] = pending_requests.filter(book=self.object).exists()
+            context["account_blocked"] = (
+                Fine.objects.filter(loan__member=user, paid_at__isnull=True).exists()
+                or active_loans.filter(due_date__lt=today).exists()
+            )
+            context["request_limit_reached"] = (active_loans.count() + pending_requests.count()) >= MAX_ACTIVE_LOANS
         if user.has_perm("circulation.issue_loan"):
             context["available_copies"] = self.object.copies.filter(status=BookCopy.Status.AVAILABLE)
-        context["related_books"] = catalog_books().filter(categories__in=self.object.categories.all()).exclude(pk=self.object.pk).order_by("title", "pk")[:4]
+        context["related_books"] = (
+            catalog_books()
+            .filter(categories__in=self.object.categories.all())
+            .exclude(pk=self.object.pk)
+            .distinct()
+            .order_by("title", "pk")[:4]
+        )
         return context
 
 

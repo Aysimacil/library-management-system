@@ -20,7 +20,8 @@ def open_day(day):
 
 def calculate_fine(loan, as_of=None):
     day = timezone.localdate(loan.returned_at) if loan.returned_at else (as_of or timezone.localdate())
-    days = max((day - loan.due_date).days, 0)
+    effective_due = open_day(loan.due_date)
+    days = max((day - effective_due).days, 0)
     return min(loan.fine_cap, Decimal(days) * loan.daily_rate)
 
 
@@ -85,6 +86,11 @@ def renew_loan(*, loan_id):
     if loan.returned_at or loan.renewal_count:
         raise ValidationError("Bu ödünç için uzatma yapılamaz.")
     check_account(loan.member_id, timezone.localdate())
+    has_other_waiter = CheckoutRequest.objects.filter(
+        book_id=loan.copy.book_id, status=CheckoutRequest.Status.PENDING,
+    ).exclude(member_id=loan.member_id).exists()
+    if has_other_waiter and loan.copy.book.available_copy_count == 0:
+        raise ValidationError("Bu kitap için bekleyen başka bir üye talebi olduğundan süre uzatılamaz.")
     loan.previous_due_date = loan.due_date
     loan.due_date = open_day(loan.due_date + timedelta(days=RENEWAL_PERIOD_DAYS))
     loan.renewal_count = 1
@@ -97,7 +103,9 @@ def renew_loan(*, loan_id):
 def pay_fine(*, fine_id, actor):
     if not actor.has_perm("circulation.pay_fine"):
         raise PermissionDenied
-    fine = Fine.objects.select_for_update().get(pk=fine_id)
+    fine = Fine.objects.select_for_update().select_related("loan").get(pk=fine_id)
+    if fine.loan.member_id == actor.pk:
+        raise ValidationError("Kendi cezanız için ödeme onayı veremezsiniz.")
     if fine.paid_at is None:
         fine.paid_at = timezone.now()
         fine.paid_by = actor

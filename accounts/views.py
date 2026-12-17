@@ -34,10 +34,13 @@ def profile(request):
     today = timezone.localdate()
     for loan in active:
         loan.estimate = calculate_fine(loan, today)
+        loan.days_left = (loan.due_date - today).days
+        loan.due_soon = 0 <= loan.days_left <= 2
+    estimated_debt = sum((loan.estimate for loan in active), 0)
     fines = Fine.objects.filter(loan__member=request.user).select_related("loan__copy__book")
     return render(request, "accounts/profile.html", {
         "active": active, "active_count": len(active), "overdue_count": sum(loan.due_date < today for loan in active), "history": loans.filter(returned_at__isnull=False),
-        "fines": fines, "debt": fines.filter(paid_at__isnull=True).aggregate(total=Sum("amount"))["total"] or 0,
+        "fines": fines, "debt": fines.filter(paid_at__isnull=True).aggregate(total=Sum("amount"))["total"] or 0, "estimated_debt": estimated_debt,
         "today": today, "max_active_loans": MAX_ACTIVE_LOANS, "loan_period_days": LOAN_PERIOD_DAYS, "renewal_period_days": RENEWAL_PERIOD_DAYS, "pending": CheckoutRequest.objects.filter(member=request.user, status="PENDING").select_related("book"),
     })
 
