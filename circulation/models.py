@@ -18,6 +18,7 @@ class Loan(models.Model):
     copy = models.ForeignKey("books.BookCopy", on_delete=models.PROTECT, related_name="loans")
     issued_at = models.DateTimeField(default=timezone.now)
     due_date = models.DateField(db_index=True)
+    return_requested_at = models.DateTimeField(null=True, blank=True)
     returned_at = models.DateTimeField(null=True, blank=True)
     renewal_count = models.PositiveSmallIntegerField(default=0)
     previous_due_date = models.DateField(null=True, blank=True)

@@ -17,7 +17,8 @@ class IssueForm(forms.Form):
             raise forms.ValidationError("Etkin üye bulunamadı.")
 
     def clean_inventory_code(self):
+        code = self.cleaned_data["inventory_code"].strip()
         try:
-            return BookCopy.objects.get(inventory_code=self.cleaned_data["inventory_code"])
+            return BookCopy.objects.get(inventory_code__iexact=code)
         except BookCopy.DoesNotExist:
             raise forms.ValidationError("Bu demirbaş koduna ait kopya bulunamadı.")

@@ -12,6 +12,7 @@
 <div class="metric-grid">
   <div class="metric"><span>Aktif ödünç</span><strong>{{ overview.active }}</strong></div>
   <div class="metric"><span>Gecikenler</span><strong>{{ overview.overdue }}</strong></div>
+  <div class="metric"><span>İade bildirimi</span><strong>{{ return_requests_count }}</strong></div>
   <div class="metric"><span>Bekleyen talepler</span><strong>{{ overview.pending }}</strong></div>
 </div>
 
@@ -42,6 +43,7 @@
           Ödünç alan üye: <strong>{{ selected_loan.member.username }}</strong> ·
           Son teslim: <strong>{{ selected_loan.due_date }}</strong>
           {% if selected_loan.due_date < today %}<span class="tag overdue">Gecikmiş</span>{% endif %}
+          {% if selected_loan.return_requested_at %}<span class="tag">İade bildirildi ({{ selected_loan.return_requested_at|date:"d.m.Y H:i" }})</span>{% endif %}
         </p>
         <div class="actions">
           {% if perms.circulation.return_loan %}
@@ -50,7 +52,7 @@
               <button class="button" type="submit">İade al</button>
             </form>
           {% endif %}
-          {% if perms.circulation.renew_loan and not selected_loan.renewal_count %}
+          {% if perms.circulation.renew_loan and not selected_loan.renewal_count and selected_loan.due_date >= today %}
             <form method="post" action="{% url 'circulation:renew' selected_loan.pk %}">
               {% csrf_token %}
               <button class="button secondary" type="submit">Uzat</button>
@@ -169,7 +171,7 @@
           <tr>
             <td><a href="{% url 'books:detail' loan.copy.book_id %}">{{ loan.copy.book.title }}</a> — <strong>{{ loan.copy.inventory_code }}</strong></td>
             <td>{{ loan.member.username }}</td>
-            <td>{{ loan.due_date }} {% if loan.due_date < today %}<span class="tag overdue">Gecikmiş</span>{% endif %}</td>
+            <td>{{ loan.due_date }} {% if loan.due_date < today %}<span class="tag overdue">Gecikmiş</span>{% endif %}{% if loan.return_requested_at %} <span class="tag">İade bildirildi</span>{% endif %}</td>
             <td>
               <div class="actions">
                 {% if perms.circulation.return_loan %}
@@ -178,7 +180,7 @@
                     <button class="button small" type="submit">İade al</button>
                   </form>
                 {% endif %}
-                {% if perms.circulation.renew_loan and not loan.renewal_count %}
+                {% if perms.circulation.renew_loan and not loan.renewal_count and loan.due_date >= today %}
                   <form class="actions" method="post" action="{% url 'circulation:renew' loan.pk %}">
                     {% csrf_token %}
                     <button class="button secondary small" type="submit">Uzat</button>
