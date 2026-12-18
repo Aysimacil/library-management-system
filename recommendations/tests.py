@@ -197,6 +197,28 @@ class RecommendationTests(TestCase):
         self.assertEqual(candidate_books("bilim", category=city)[0], [book])
         self.assertEqual(candidate_books("şehir", category=science)[0], [book])
 
+    def test_turkish_suffixes_match_the_same_books(self):
+        from recommendations.services import query_terms
+        robot = Book.objects.create(title="Son Robotun Günlüğü", description="Uyanan robot bilinci sorgular.")
+        cats = Book.objects.create(title="Denizci Kedi", description="Gemideki kedinin maceraları.")
+        for query in ("robot", "robotlar", "Robotlarla ilgili", "ROBOTLARIN"):
+            self.assertEqual(candidate_books(query)[0], [robot], query)
+        self.assertEqual(candidate_books("kediler")[0], candidate_books("kedi")[0])
+        self.assertIn(cats, candidate_books("kediler")[0])
+        # Short words are not cut below four letters, and stopwords stay out after stemming.
+        self.assertEqual(query_terms("kedi ağ kitapları"), ["kedi", "ağ"])
+        self.assertEqual(query_terms("tarihi romanlar"), ["tarih", "roman"])
+
+    @patch("recommendations.services.fetch_suggestions")
+    def test_catalog_topics_include_inflected_catalog_words(self, provider):
+        Book.objects.create(title="Son Robotun Günlüğü", description="Uyanan robot bilinci sorgular.")
+        provider.return_value = []
+        with self.assertRaises(RecommendationUnavailable):
+            ai_recommend(self.user, "robotlar")
+        topics = provider.call_args.kwargs["preferences"]["catalog_topics"]
+        self.assertIn("Robotun", topics)
+        self.assertIn("robot", topics)
+
     @patch("recommendations.services.fetch_suggestions")
     def test_gemini_picks_are_shown_in_local_ranking_order(self, provider):
         best = Book.objects.create(title="Astronomi Atlası", description="Astronomi")

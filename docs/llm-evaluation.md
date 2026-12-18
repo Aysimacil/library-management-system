@@ -106,3 +106,9 @@ Seçimdeki sıra hatasına karşı, Gemini'nin seçtiği kitaplar artık ekranda
 - Veri seti uydurma ve küçüktür (24 demo kitap). Gerçek bir katalogda aday sayısı ve belirsizlik daha fazladır.
 - Uygunluk ve uydurma değerlendirmesi tek kişi tarafından elle yapılmıştır.
 - Ücretsiz katmanın kota ve gecikme davranışı ücretli katmandan farklı olabilir.
+
+## Değerlendirmeden sonraki değişiklik: Türkçe ekler
+
+Ölçümler sırasında yerel arama kelimeleri olduğu gibi eşleştiriyordu. Bu yüzden "robotlar" sorgusu "Son Robotun Günlüğü" kitabını bulamıyor, aday çıkmadığı için öneri ekranı boş kalıyordu. Sonradan yerel aramaya yaygın Türkçe ekleri (-lar/-ler, -ın/-in, -da/-de, -la/-le gibi) atan basit bir kök bulma eklendi. Kök en az dört harf kalacak şekilde kesilir. Artık "robot", "robotlar" ve "robotlarla ilgili" aynı kitabı; "kedi" ve "kediler" aynı kitapları bulur.
+
+Değişiklikten sonra 10 sorgunun hepsinde beklenen kitap yerel sıralamada yine ilk sıradadır. Yalnız ikinci ve üçüncü adaylar bazı sorgularda değişti; örneğin "romanı" kelimesi artık "Roman" kategorisini de eşleştirir. Yukarıdaki canlı ölçümler bu değişiklikten önce yapılmıştır ve yeniden çalıştırılmamıştır.

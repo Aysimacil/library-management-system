@@ -154,13 +154,36 @@ def fetch_suggestions(candidates, preferences=None):
         raise RecommendationUnavailable("bad_response") from None
 
 
-STOPWORDS = {"bir", "ve", "ile", "için", "bana", "kitap", "kitabı", "kitaplar", "öner", "öneri", "okumak", "istiyorum", "olan", "hakkında", "lütfen"}
+STOPWORDS = {"bir", "ve", "ile", "için", "bana", "kitap", "kitabı", "kitaplar", "öner", "öneri", "okumak", "istiyorum", "olan", "hakkında", "lütfen", "ilgili", "konulu"}
+
+# Common Turkish inflection endings, longest first. Matching is by substring, so a
+# shorter stem still finds the inflected catalog word ("robotlar" -> "robot" finds "Robotun").
+SUFFIXES = sorted({
+    "lar", "ler", "ları", "leri", "ların", "lerin", "lara", "lere", "larda", "lerde", "lardan", "lerden",
+    "larla", "lerle", "larında", "lerinde", "larından", "lerinden",
+    "nın", "nin", "nun", "nün", "ın", "in", "un", "ün", "ya", "ye", "yı", "yi", "yu", "yü",
+    "da", "de", "ta", "te", "dan", "den", "tan", "ten", "nda", "nde", "ndan", "nden", "la", "le", "yla", "yle",
+    "ı", "i", "u", "ü", "a", "e",
+}, key=len, reverse=True)
+MIN_STEM = 4
+
+
+def stem(term):
+    for _ in range(2):
+        ending = next((s for s in SUFFIXES if term.endswith(s) and len(term) - len(s) >= MIN_STEM), None)
+        if ending is None:
+            break
+        term = term[:-len(ending)]
+    return term
+
+
+def query_terms(query):
+    words = (word for word in re.findall(r"\w+", fold_text(query)) if len(word) >= 2 and word not in STOPWORDS)
+    return list(dict.fromkeys(term for term in map(stem, words) if term not in STOPWORDS))[:12]
 
 
 def candidate_books(query, *, category=None, excluded_category=None, available_only=False):
-    terms = list(dict.fromkeys(
-        term for term in re.findall(r"\w+", fold_text(query)) if len(term) >= 2 and term not in STOPWORDS
-    ))[:12]
+    terms = query_terms(query)
     books = Book.objects.all()
     if category:
         # A subquery, so the category join used for scoring still sees every category of the book.
@@ -216,7 +239,8 @@ def pick_with_provider(user, candidates, terms, *, category, available_only, rea
     # Resolve query words to canonical words already present in public catalog data.
     # Unmatched free text and account information never enter the provider request.
     catalog_text = " ".join(row["title"] + " " + row["description"] + " " + " ".join(row["authors"] + row["categories"]) for row in payload)
-    concepts = list(dict.fromkeys(word for word in re.findall(r"\w+", catalog_text) if fold_text(word) in terms))[:20]
+    concepts = list(dict.fromkeys(word for word in re.findall(r"\w+", catalog_text)
+                                  if fold_text(word).startswith(tuple(terms))))[:20] if terms else []
     preferences = {
         "catalog_topics": concepts, "available_only": bool(available_only),
         "reading_level": reading_level,
